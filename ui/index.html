@@ -10,15 +10,25 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">WG</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 11C9.5 7 14 7 16 11C18 15 22.5 15 26 11" stroke="#FFDD00" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M16 13V24" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M11.5 20L16 24.8L20.5 20" stroke="#FFDD00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
         <div>
-          <h1>WireGrab</h1>
-          <span id="platformBadge" class="subtitle">Başlatılıyor...</span>
+          <h1>WireGrab <span class="brand-dot"></span></h1>
+          <span id="platformBadge" class="subtitle" data-i18n="starting">Başlatılıyor...</span>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="closeBrowserBtn" class="btn btn-ghost hidden" title="Tarayıcı oturumunu kapat">Tarayıcıyı Kapat</button>
-        <button id="clearBtn" class="btn btn-ghost" title="Yakalanan listeyi temizle">Temizle</button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langTrBtn" class="lang-btn active" data-lang="tr">TR</button>
+          <button id="langEnBtn" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button id="closeBrowserBtn" class="btn btn-ghost hidden" data-i18n="closeBrowser" data-i18n-title="closeBrowserTitle" title="Tarayıcı oturumunu kapat">Tarayıcıyı Kapat</button>
+        <button id="clearBtn" class="btn btn-ghost" data-i18n="clear" data-i18n-title="clearTitle" title="Yakalanan listeyi temizle">Temizle</button>
       </div>
     </header>
 
@@ -27,14 +37,15 @@
         <input
           id="urlInput"
           type="url"
+          data-i18n-placeholder="urlPlaceholder"
           placeholder="Site veya medya linki yapıştırın (örn: https://example.com)..."
           autocomplete="off"
           spellcheck="false"
         />
       </div>
       <div class="url-actions">
-        <button id="sniffBtn" class="btn btn-primary">Canlı Yakala</button>
-        <button id="probeBtn" class="btn btn-secondary">URL Tara</button>
+        <button id="sniffBtn" class="btn btn-primary" data-i18n="liveCapture">Canlı Yakala</button>
+        <button id="probeBtn" class="btn btn-secondary" data-i18n="probeUrl">URL Tara</button>
       </div>
     </section>
 
@@ -42,56 +53,47 @@
 
     <nav class="tabs">
       <button class="tab active" data-tab="captures">
-        Yakalananlar <span id="captureCount" class="badge">0</span>
+        <span data-i18n="tabCaptures">Yakalananlar</span> <span id="captureCount" class="badge">0</span>
       </button>
       <button class="tab" data-tab="downloads">
-        İndirmeler <span id="downloadCount" class="badge">0</span>
+        <span data-i18n="tabDownloads">İndirmeler</span> <span id="downloadCount" class="badge">0</span>
       </button>
     </nav>
 
     <main id="capturesView" class="panel">
       <div class="toolbar">
         <div class="pills" id="categoryPills">
-          <button class="pill active" data-cat="">Tümü</button>
-          <button class="pill" data-cat="video">Video</button>
-          <button class="pill" data-cat="stream">Akış (HLS/DASH)</button>
-          <button class="pill" data-cat="audio">Ses</button>
-          <button class="pill" data-cat="image">Görsel</button>
-          <button class="pill" data-cat="document">Belge</button>
+          <button class="pill active" data-cat="" data-i18n="catAll">Tümü</button>
+          <button class="pill" data-cat="video" data-i18n="catVideo">Video</button>
+          <button class="pill" data-cat="stream" data-i18n="catStream">Akış (HLS/DASH)</button>
+          <button class="pill" data-cat="audio" data-i18n="catAudio">Ses</button>
+          <button class="pill" data-cat="image" data-i18n="catImage">Görsel</button>
+          <button class="pill" data-cat="document" data-i18n="catDocument">Belge</button>
         </div>
-        <input id="searchInput" class="search-input" type="search" placeholder="Dosya adı, URL veya MIME ara..." />
+        <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Dosya adı, URL veya MIME ara..." />
       </div>
 
-      <div id="captureList" class="media-list">
-        <div class="empty-state">
-          <div class="empty-icon">📡</div>
-          <h3>Ağ trafiği bekleniyor</h3>
-          <p>Yukarıya bir site linki yapıştırıp <strong>Canlı Yakala</strong>'ya tıklayın. Sayfada video oynattığınızda medya istekleri burada anlık olarak listelenir.</p>
-        </div>
-      </div>
+      <div id="captureList" class="media-list"></div>
     </main>
 
     <main id="downloadsView" class="panel hidden">
       <div class="download-dir-bar">
-        <span>Kayıt klasörü:</span>
+        <span data-i18n="saveFolder">Kayıt klasörü:</span>
         <code id="downloadDirText">—</code>
       </div>
-      <div id="downloadList" class="media-list">
-        <div class="empty-state">
-          <div class="empty-icon">⬇️</div>
-          <h3>Henüz indirme yok</h3>
-          <p>Yakalanan bir medyanın yanındaki <strong>İndir</strong> butonuna tıklayarak tek tıkla indirebilirsiniz.</p>
-        </div>
-      </div>
+      <div id="downloadList" class="media-list"></div>
     </main>
 
     <footer class="app-footer">
-      <button id="bmcBtn" class="btn btn-bmc btn-sm" title="Geliştiriciye kahve ısmarla">
-        ☕ Buy Me a Coffee
-      </button>
-      <button id="feedbackBtn" class="btn btn-ghost btn-sm" title="GitHub üzerinden öneri veya hata bildir">
-        💡 Öneri / Geri Bildirim (GitHub)
-      </button>
+      <span class="footer-brand">bykyo</span>
+      <div class="footer-actions">
+        <button id="bmcBtn" class="btn btn-bmc btn-sm" data-i18n-title="bmcTitle" title="Geliştiriciye kahve ısmarla">
+          ☕ Buy Me a Coffee
+        </button>
+        <button id="feedbackBtn" class="btn btn-ghost btn-sm" data-i18n="feedbackBtn" data-i18n-title="feedbackTitle" title="GitHub üzerinden öneri veya hata bildir">
+          💡 Öneri / Geri Bildirim (GitHub)
+        </button>
+      </div>
     </footer>
   </div>
 

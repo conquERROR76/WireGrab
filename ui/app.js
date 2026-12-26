@@ -1,12 +1,125 @@
 const invoke = window.__TAURI__?.core?.invoke;
 const listen = window.__TAURI__?.event?.listen;
 
+const I18N = {
+  tr: {
+    pageTitle: "WireGrab — Ağ Trafiği Medya Yakalayıcı",
+    starting: "Başlatılıyor...",
+    previewMode: "Önizleme Modu (Tauri yok)",
+    closeBrowser: "Tarayıcıyı Kapat",
+    closeBrowserTitle: "Tarayıcı oturumunu kapat",
+    clear: "Temizle",
+    clearTitle: "Yakalanan listeyi temizle",
+    urlPlaceholder: "Site veya medya linki yapıştırın (örn: https://example.com)...",
+    liveCapture: "Canlı Yakala",
+    probeUrl: "URL Tara",
+    tabCaptures: "Yakalananlar",
+    tabDownloads: "İndirmeler",
+    catAll: "Tümü",
+    catVideo: "Video",
+    catStream: "Akış (HLS/DASH)",
+    catAudio: "Ses",
+    catImage: "Görsel",
+    catDocument: "Belge",
+    catOther: "Diğer",
+    searchPlaceholder: "Dosya adı, URL veya MIME ara...",
+    saveFolder: "Kayıt klasörü:",
+    emptyCapturesTitle: "Ağ trafiği bekleniyor",
+    emptyCapturesDesc:
+      "Yukarıya bir site linki yapıştırıp <strong>Canlı Yakala</strong>'ya tıklayın. Sayfada video oynattığınızda medya istekleri burada anlık olarak listelenir.",
+    emptyFilterTitle: "Filtreye uyan medya yok",
+    emptyFilterDesc: "Farklı bir kategori seçin veya arama kutusunu temizleyin.",
+    emptyDownloadsTitle: "Henüz indirme yok",
+    emptyDownloadsDesc:
+      "Yakalanan bir medyanın yanındaki <strong>İndir</strong> butonuna tıklayarak tek tıkla indirebilirsiniz.",
+    copyUrl: "URL Kopyala",
+    download: "İndir",
+    unknownSize: "Boyut bilinmiyor",
+    segmentProgress: (done, total, bytes) => `Parça ${done}/${total} (${bytes})`,
+    statusQueued: "Sırada",
+    statusDownloading: "İndiriliyor",
+    statusRemuxing: "Birleştiriliyor",
+    statusCompleted: "Tamamlandı",
+    statusFailed: "Hata",
+    toastEnterUrl: "Lütfen bir site adresi girin.",
+    toastEnterMediaUrl: "Lütfen bir medya URL'si girin.",
+    toastSniffStarted: (url) => `Canlı yakalama başlatıldı: ${url}`,
+    toastMediaCaptured: (name) => `Medya yakalandı: ${name}`,
+    toastNotMedia: "Bu URL indirilebilir medya olarak algılanmadı.",
+    toastBrowserClosed: "Tarayıcı oturumu kapatıldı.",
+    toastCleared: "Yakalanan liste temizlendi.",
+    toastCopied: "URL panoya kopyalandı.",
+    toastDownloadStarted: "İndirme başlatıldı — İndirmeler sekmesinden takip edebilirsiniz.",
+    toastLinkError: (err) => `Bağlantı açılamadı: ${err}`,
+    bmcTitle: "Geliştiriciye kahve ısmarla",
+    feedbackBtn: "💡 Öneri / Geri Bildirim (GitHub)",
+    feedbackTitle: "GitHub üzerinden öneri veya hata bildir",
+  },
+  en: {
+    pageTitle: "WireGrab — Network Media Sniffer & Downloader",
+    starting: "Starting...",
+    previewMode: "Preview Mode (No Tauri)",
+    closeBrowser: "Close Browser",
+    closeBrowserTitle: "Close browser session",
+    clear: "Clear",
+    clearTitle: "Clear captured list",
+    urlPlaceholder: "Paste a site or media link (e.g. https://example.com)...",
+    liveCapture: "Live Capture",
+    probeUrl: "Probe URL",
+    tabCaptures: "Captures",
+    tabDownloads: "Downloads",
+    catAll: "All",
+    catVideo: "Video",
+    catStream: "Stream (HLS/DASH)",
+    catAudio: "Audio",
+    catImage: "Image",
+    catDocument: "Document",
+    catOther: "Other",
+    searchPlaceholder: "Search filename, URL, or MIME...",
+    saveFolder: "Save folder:",
+    emptyCapturesTitle: "Waiting for network traffic",
+    emptyCapturesDesc:
+      "Paste a website URL above and click <strong>Live Capture</strong>. Media requests will appear here in real time as you play video or audio.",
+    emptyFilterTitle: "No matching media",
+    emptyFilterDesc: "Select a different category or clear the search box.",
+    emptyDownloadsTitle: "No downloads yet",
+    emptyDownloadsDesc:
+      "Click <strong>Download</strong> next to any captured media item to save it in one click.",
+    copyUrl: "Copy URL",
+    download: "Download",
+    unknownSize: "Unknown size",
+    segmentProgress: (done, total, bytes) => `Segment ${done}/${total} (${bytes})`,
+    statusQueued: "Queued",
+    statusDownloading: "Downloading",
+    statusRemuxing: "Remuxing",
+    statusCompleted: "Completed",
+    statusFailed: "Failed",
+    toastEnterUrl: "Please enter a website URL.",
+    toastEnterMediaUrl: "Please enter a media URL.",
+    toastSniffStarted: (url) => `Live capture started: ${url}`,
+    toastMediaCaptured: (name) => `Media captured: ${name}`,
+    toastNotMedia: "This URL was not detected as downloadable media.",
+    toastBrowserClosed: "Browser session closed.",
+    toastCleared: "Captured list cleared.",
+    toastCopied: "URL copied to clipboard.",
+    toastDownloadStarted: "Download started — track progress in the Downloads tab.",
+    toastLinkError: (err) => `Could not open link: ${err}`,
+    bmcTitle: "Support the developer with a coffee",
+    feedbackBtn: "💡 Feedback / Suggestions (GitHub)",
+    feedbackTitle: "Submit a suggestion or bug report on GitHub",
+  },
+};
+
+const savedLang = localStorage.getItem("wiregrab_lang");
+
 const state = {
+  lang: savedLang === "en" ? "en" : "tr",
   captures: [],
   downloads: [],
   activeCategory: "",
   searchQuery: "",
   activeTab: "captures",
+  platformReady: false,
 };
 
 const els = {
@@ -26,7 +139,69 @@ const els = {
   downloadList: document.getElementById("downloadList"),
   categoryPills: document.getElementById("categoryPills"),
   searchInput: document.getElementById("searchInput"),
+  langTrBtn: document.getElementById("langTrBtn"),
+  langEnBtn: document.getElementById("langEnBtn"),
 };
+
+function t(key, ...args) {
+  const dict = I18N[state.lang] || I18N.tr;
+  const val = dict[key] ?? I18N.tr[key] ?? key;
+  return typeof val === "function" ? val(...args) : val;
+}
+
+function categoryLabel(cat) {
+  const map = {
+    video: "catVideo",
+    stream: "catStream",
+    audio: "catAudio",
+    image: "catImage",
+    document: "catDocument",
+    other: "catOther",
+  };
+  return t(map[cat] || "catOther");
+}
+
+function statusLabel(status) {
+  const map = {
+    queued: "statusQueued",
+    downloading: "statusDownloading",
+    remuxing: "statusRemuxing",
+    completed: "statusCompleted",
+    failed: "statusFailed",
+  };
+  return t(map[status] || status);
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === "en" ? "en" : "tr";
+  localStorage.setItem("wiregrab_lang", state.lang);
+  document.documentElement.lang = state.lang;
+  document.title = t("pageTitle");
+
+  els.langTrBtn?.classList.toggle("active", state.lang === "tr");
+  els.langEnBtn?.classList.toggle("active", state.lang === "en");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (key === "starting" && state.platformReady) return;
+    el.textContent = t(key);
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+  });
+
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+  });
+
+  if (!invoke && !state.platformReady) {
+    els.platformBadge.textContent = t("previewMode");
+  }
+
+  renderCaptures();
+  renderDownloads();
+}
 
 function showToast(msg, isError = false) {
   els.statusToast.textContent = msg;
@@ -37,7 +212,7 @@ function showToast(msg, isError = false) {
 }
 
 function formatBytes(bytes) {
-  if (bytes == null || Number.isNaN(bytes)) return "Boyut bilinmiyor";
+  if (bytes == null || Number.isNaN(bytes)) return t("unknownSize");
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB"];
   let val = bytes / 1024;
@@ -77,12 +252,8 @@ function renderCaptures() {
     els.captureList.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">📡</div>
-        <h3>${state.captures.length === 0 ? "Ağ trafiği bekleniyor" : "Filtreye uyan medya yok"}</h3>
-        <p>${
-          state.captures.length === 0
-            ? "Yukarıya bir site linki yapıştırıp <strong>Canlı Yakala</strong>'ya tıklayın. Sayfada video oynattığınızda medya istekleri burada anlık olarak listelenir."
-            : "Farklı bir kategori seçin veya arama kutusunu temizleyin."
-        }</p>
+        <h3>${state.captures.length === 0 ? t("emptyCapturesTitle") : t("emptyFilterTitle")}</h3>
+        <p>${state.captures.length === 0 ? t("emptyCapturesDesc") : t("emptyFilterDesc")}</p>
       </div>`;
     return;
   }
@@ -93,7 +264,7 @@ function renderCaptures() {
       <div class="media-card">
         <div class="media-info">
           <div class="media-title-row">
-            <span class="cat-tag cat-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
+            <span class="cat-tag cat-${escapeHtml(item.category)}">${escapeHtml(categoryLabel(item.category))}</span>
             <span class="media-name">${escapeHtml(item.filename)}</span>
           </div>
           <div class="media-url" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
@@ -104,8 +275,8 @@ function renderCaptures() {
           </div>
         </div>
         <div class="media-actions">
-          <button class="btn btn-ghost btn-sm" data-copy="${escapeHtml(item.url)}">URL Kopyala</button>
-          <button class="btn btn-primary btn-sm" data-download="${escapeHtml(item.id)}">İndir</button>
+          <button class="btn btn-ghost btn-sm" data-copy="${escapeHtml(item.url)}">${escapeHtml(t("copyUrl"))}</button>
+          <button class="btn btn-primary btn-sm" data-download="${escapeHtml(item.id)}">${escapeHtml(t("download"))}</button>
         </div>
       </div>`
     )
@@ -119,8 +290,8 @@ function renderDownloads() {
     els.downloadList.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">⬇️</div>
-        <h3>Henüz indirme yok</h3>
-        <p>Yakalanan bir medyanın yanındaki <strong>İndir</strong> butonuna tıklayarak tek tıkla indirebilirsiniz.</p>
+        <h3>${t("emptyDownloadsTitle")}</h3>
+        <p>${t("emptyDownloadsDesc")}</p>
       </div>`;
     return;
   }
@@ -131,7 +302,7 @@ function renderDownloads() {
       let progressLabel = formatBytes(task.downloadedBytes);
       if (task.segmentsTotal) {
         pct = Math.round(((task.segmentsDone || 0) / task.segmentsTotal) * 100);
-        progressLabel = `Parça ${task.segmentsDone || 0}/${task.segmentsTotal} (${formatBytes(task.downloadedBytes)})`;
+        progressLabel = t("segmentProgress", task.segmentsDone || 0, task.segmentsTotal, formatBytes(task.downloadedBytes));
       } else if (task.totalBytes && task.totalBytes > 0) {
         pct = Math.min(100, Math.round((task.downloadedBytes / task.totalBytes) * 100));
         progressLabel = `${formatBytes(task.downloadedBytes)} / ${formatBytes(task.totalBytes)} (${pct}%)`;
@@ -139,18 +310,21 @@ function renderDownloads() {
         pct = 100;
       }
 
+      const tagClass =
+        task.status === "completed" ? "audio" : task.status === "failed" ? "failed" : "video";
+
       return `
       <div class="media-card">
         <div class="media-info">
           <div class="media-title-row">
-            <span class="cat-tag cat-${task.status === "completed" ? "audio" : task.status === "failed" ? "image" : "video"}">${escapeHtml(task.status)}</span>
+            <span class="cat-tag cat-${tagClass}">${escapeHtml(statusLabel(task.status))}</span>
             <span class="media-name">${escapeHtml(task.filename)}</span>
           </div>
           <div class="media-meta">
             <span>${progressLabel}</span>
             <span>${escapeHtml(task.savePath)}</span>
           </div>
-          ${task.error ? `<div class="media-meta" style="color:#f87171">${escapeHtml(task.error)}</div>` : ""}
+          ${task.error ? `<div class="media-meta" style="color:#FCA5A5">${escapeHtml(task.error)}</div>` : ""}
           <div class="progress-wrap">
             <div class="progress-bar" style="width:${pct}%"></div>
           </div>
@@ -161,16 +335,20 @@ function renderDownloads() {
 }
 
 async function init() {
+  applyLanguage(state.lang);
+
   if (!invoke) {
-    els.platformBadge.textContent = "Önizleme Modu (Tauri yok)";
+    els.platformBadge.textContent = t("previewMode");
     return;
   }
 
   try {
     const info = await invoke("get_platform_info");
+    state.platformReady = true;
     els.platformBadge.textContent = `${info.os.toUpperCase()} • ${info.snifferEngine}`;
     els.downloadDirText.textContent = info.downloadDir;
   } catch (e) {
+    state.platformReady = true;
     els.platformBadge.textContent = "WireGrab";
   }
 
@@ -201,19 +379,22 @@ async function init() {
   }
 }
 
+els.langTrBtn?.addEventListener("click", () => applyLanguage("tr"));
+els.langEnBtn?.addEventListener("click", () => applyLanguage("en"));
+
 els.sniffBtn.addEventListener("click", async () => {
   const url = els.urlInput.value.trim();
-  if (!url) return showToast("Lütfen bir site adresi girin.", true);
+  if (!url) return showToast(t("toastEnterUrl"), true);
   try {
+    const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
     if (window.WireGrabAndroid?.openBrowser) {
-      const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-      window.WireGrabAndroid.openBrowser(target);
-      showToast(`Canlı yakalama başlatıldı: ${target}`);
+      window.WireGrabAndroid.openBrowser(target, state.lang);
+      showToast(t("toastSniffStarted", target));
       return;
     }
-    const msg = await invoke("open_browser_session", { url });
+    await invoke("open_browser_session", { url: target });
     els.closeBrowserBtn.classList.remove("hidden");
-    showToast(msg);
+    showToast(t("toastSniffStarted", target));
   } catch (e) {
     showToast(String(e), true);
   }
@@ -221,13 +402,13 @@ els.sniffBtn.addEventListener("click", async () => {
 
 els.probeBtn.addEventListener("click", async () => {
   const url = els.urlInput.value.trim();
-  if (!url) return showToast("Lütfen bir medya URL'si girin.", true);
+  if (!url) return showToast(t("toastEnterMediaUrl"), true);
   try {
     const item = await invoke("probe_media_url", { url });
     if (item) {
-      showToast(`Medya yakalandı: ${item.filename}`);
+      showToast(t("toastMediaCaptured", item.filename));
     } else {
-      showToast("Bu URL indirilebilir medya olarak algılanmadı.", true);
+      showToast(t("toastNotMedia"), true);
     }
   } catch (e) {
     showToast(String(e), true);
@@ -237,14 +418,14 @@ els.probeBtn.addEventListener("click", async () => {
 els.closeBrowserBtn.addEventListener("click", async () => {
   await invoke("close_browser_session");
   els.closeBrowserBtn.classList.add("hidden");
-  showToast("Tarayıcı oturumu kapatıldı.");
+  showToast(t("toastBrowserClosed"));
 });
 
 els.clearBtn.addEventListener("click", async () => {
   await invoke("clear_captures");
   state.captures = [];
   renderCaptures();
-  showToast("Yakalanan liste temizlendi.");
+  showToast(t("toastCleared"));
 });
 
 els.categoryPills.addEventListener("click", (e) => {
@@ -263,7 +444,7 @@ els.searchInput.addEventListener("input", (e) => {
 
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach((tEl) => tEl.classList.remove("active"));
     tab.classList.add("active");
     state.activeTab = tab.dataset.tab;
     els.capturesView.classList.toggle("hidden", state.activeTab !== "captures");
@@ -275,14 +456,14 @@ els.captureList.addEventListener("click", async (e) => {
   const copyBtn = e.target.closest("[data-copy]");
   if (copyBtn) {
     await navigator.clipboard.writeText(copyBtn.dataset.copy);
-    showToast("URL panoya kopyalandı.");
+    showToast(t("toastCopied"));
     return;
   }
   const dlBtn = e.target.closest("[data-download]");
   if (dlBtn) {
     try {
       await invoke("start_download", { mediaId: dlBtn.dataset.download });
-      showToast("İndirme başlatıldı — İndirmeler sekmesinden takip edebilirsiniz.");
+      showToast(t("toastDownloadStarted"));
     } catch (err) {
       showToast(String(err), true);
     }
@@ -294,7 +475,7 @@ els.urlInput.addEventListener("keydown", (e) => {
 });
 
 const SUPPORT_URLS = {
-  bmc: "https://buymeacoffee.com/conquERROR76",
+  bmc: "https://buymeacoffee.com/bykyo",
   githubIssues: "https://github.com/conquERROR76/WireGrab/issues/new",
 };
 
@@ -310,7 +491,7 @@ async function openExternal(url) {
     }
     window.open(url, "_blank", "noopener,noreferrer");
   } catch (e) {
-    showToast(`Bağlantı açılamadı: ${e}`, true);
+    showToast(t("toastLinkError", e), true);
   }
 }
 
