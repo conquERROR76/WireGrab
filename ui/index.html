@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WireGrab — Ağ Trafiği Medya Yakalayıcı</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">WG</div>
+        <div>
+          <h1>WireGrab</h1>
+          <span id="platformBadge" class="subtitle">Başlatılıyor...</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="closeBrowserBtn" class="btn btn-ghost hidden" title="Tarayıcı oturumunu kapat">Tarayıcıyı Kapat</button>
+        <button id="clearBtn" class="btn btn-ghost" title="Yakalanan listeyi temizle">Temizle</button>
+      </div>
+    </header>
+
+    <section class="url-bar-card">
+      <div class="url-input-wrap">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="Site veya medya linki yapıştırın (örn: https://example.com)..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="url-actions">
+        <button id="sniffBtn" class="btn btn-primary">Canlı Yakala</button>
+        <button id="probeBtn" class="btn btn-secondary">URL Tara</button>
+      </div>
+    </section>
+
+    <div id="statusToast" class="status-toast hidden"></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="captures">
+        Yakalananlar <span id="captureCount" class="badge">0</span>
+      </button>
+      <button class="tab" data-tab="downloads">
+        İndirmeler <span id="downloadCount" class="badge">0</span>
+      </button>
+    </nav>
+
+    <main id="capturesView" class="panel">
+      <div class="toolbar">
+        <div class="pills" id="categoryPills">
+          <button class="pill active" data-cat="">Tümü</button>
+          <button class="pill" data-cat="video">Video</button>
+          <button class="pill" data-cat="stream">Akış (HLS/DASH)</button>
+          <button class="pill" data-cat="audio">Ses</button>
+          <button class="pill" data-cat="image">Görsel</button>
+          <button class="pill" data-cat="document">Belge</button>
+        </div>
+        <input id="searchInput" class="search-input" type="search" placeholder="Dosya adı, URL veya MIME ara..." />
+      </div>
+
+      <div id="captureList" class="media-list">
+        <div class="empty-state">
+          <div class="empty-icon">📡</div>
+          <h3>Ağ trafiği bekleniyor</h3>
+          <p>Yukarıya bir site linki yapıştırıp <strong>Canlı Yakala</strong>'ya tıklayın. Sayfada video oynattığınızda medya istekleri burada anlık olarak listelenir.</p>
+        </div>
+      </div>
+    </main>
+
+    <main id="downloadsView" class="panel hidden">
+      <div class="download-dir-bar">
+        <span>Kayıt klasörü:</span>
+        <code id="downloadDirText">—</code>
+      </div>
+      <div id="downloadList" class="media-list">
+        <div class="empty-state">
+          <div class="empty-icon">⬇️</div>
+          <h3>Henüz indirme yok</h3>
+          <p>Yakalanan bir medyanın yanındaki <strong>İndir</strong> butonuna tıklayarak tek tıkla indirebilirsiniz.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

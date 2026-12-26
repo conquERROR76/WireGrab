@@ -1,0 +1,15 @@
+{
+  "name": "wiregrab",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:pc": "tauri dev",
+    "build:pc": "tauri build",
+    "android:init": "tauri android init",
+    "dev:android": "tauri android dev",
+    "build:android": "tauri android build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

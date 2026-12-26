@@ -1,0 +1,174 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, State};
+use wiregrab_core::{CaptureFilter, CapturedMedia, DownloadTask, RawNetworkEvent};
+
+use crate::AppState;
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlatformInfo {
+    pub os: String,
+    pub is_mobile: bool,
+    pub download_dir: String,
+    pub sniffer_engine: String,
+}
+
+#[tauri::command]
+pub async fn get_platform_info(state: State<'_, Arc<AppState>>) -> Result<PlatformInfo, String> {
+    let os = std::env::consts::OS.to_string();
+    let is_mobile = cfg!(any(target_os = "android", target_os = "ios"));
+    let sniffer_engine = if cfg!(windows) {
+        "WebView2 (ICoreWebView2 Network)".to_string()
+    } else if cfg!(target_os = "android") {
+        "Android WebView (shouldInterceptRequest)".to_string()
+    } else {
+        "Direct Probe / WebView".to_string()
+    };
+
+    Ok(PlatformInfo {
+        os,
+        is_mobile,
+        download_dir: state.download_dir.to_string_lossy().to_string(),
+        sniffer_engine,
+    })
+}
+
+#[tauri::command]
+pub async fn open_browser_session(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    url: String,
+) -> Result<String, String> {
+    let normalized = normalize_url(&url)?;
+
+    #[cfg(windows)]
+    {
+        crate::sniffer_win::open_and_attach(&app, &normalized, state.event_tx.clone())?;
+        return Ok(format!("Canlı yakalama başlatıldı: {normalized}"));
+    }
+
+    #[cfg(target_os = "android")]
+    {
+        let _ = (&app, &state);
+        return crate::sniffer_android::open_sniffer_webview(&normalized);
+    }
+
+    #[cfg(not(any(windows, target_os = "android")))]
+    {
+        let _ = (&app, &state);
+        Err("Gömülü ağ dinleyici bu platformda henüz aktif değil; URL Probe modunu kullanın.".into())
+    }
+}
+
+#[tauri::command]
+pub async fn close_browser_session(app: AppHandle) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        crate::sniffer_win::close_browser(&app);
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn probe_media_url(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    url: String,
+) -> Result<Option<CapturedMedia>, String> {
+    let normalized = normalize_url(&url)?;
+    let raw = state
+        .downloader
+        .probe_url(&normalized, HashMap::new())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    let captured = state.store.ingest(raw).await;
+    if let Some(ref item) = captured {
+        let _ = app.emit("media-captured", item);
+    }
+    Ok(captured)
+}
+
+#[tauri::command]
+pub async fn ingest_network_event(
+    state: State<'_, Arc<AppState>>,
+    event: RawNetworkEvent,
+) -> Result<(), String> {
+    state
+        .event_tx
+        .send(event)
+        .map_err(|e| format!("Event channel closed: {e}"))
+}
+
+#[tauri::command]
+pub async fn list_captures(
+    state: State<'_, Arc<AppState>>,
+    filter: Option<CaptureFilter>,
+) -> Result<Vec<CapturedMedia>, String> {
+    Ok(state
+        .store
+        .list_captures(&filter.unwrap_or_default())
+        .await)
+}
+
+#[tauri::command]
+pub async fn clear_captures(state: State<'_, Arc<AppState>>) -> Result<(), String> {
+    state.store.clear_captures().await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn start_download(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    media_id: String,
+) -> Result<String, String> {
+    let media = state
+        .store
+        .get_capture(&media_id)
+        .await
+        .ok_or_else(|| "Yakalanan medya bulunamadı".to_string())?;
+
+    let downloader = state.downloader.clone();
+    let store = state.store.clone();
+    let output_dir = state.download_dir.clone();
+    let app_handle = app.clone();
+
+    tauri::async_runtime::spawn(async move {
+        let cb: wiregrab_core::ProgressCallback = Arc::new(move |task: DownloadTask| {
+            let _ = app_handle.emit("download-progress", &task);
+        });
+        let _ = downloader
+            .download_media(media, output_dir, store, Some(cb))
+            .await;
+    });
+
+    Ok("İndirme başlatıldı".to_string())
+}
+
+#[tauri::command]
+pub async fn list_downloads(state: State<'_, Arc<AppState>>) -> Result<Vec<DownloadTask>, String> {
+    Ok(state.store.list_downloads().await)
+}
+
+fn normalize_url(input: &str) -> Result<String, String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return Err("Lütfen geçerli bir URL girin.".to_string());
+    }
+    let with_scheme = if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
+        trimmed.to_string()
+    } else {
+        format!("https://{trimmed}")
+    };
+    url::Url::parse(&with_scheme)
+        .map(|u| u.to_string())
+        .map_err(|e| format!("Geçersiz URL: {e}"))
+}
