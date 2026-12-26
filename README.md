@@ -56,8 +56,9 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 
 | Platform | Dosya | Açıklama |
 | :--- | :--- | :--- |
-| **Windows (x64)** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmeyen tek dosya **Portable EXE** (Windows 10/11) |
-| **Android (ARM64)** | `WireGrab-Android-arm64.apk` | İmzalı, doğrudan kurulabilir **Android APK** |
+| **Windows (x64) — Taşınabilir** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmez, çift tıklayıp doğrudan çalıştırabilirsiniz. |
+| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.1.0-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
+| **Android (ARM64 APK)** | `WireGrab-Android-arm64.apk` | Gerçek telefonlar (`arm64-v8a`) için imzalı Android APK. |
 
 ---
 
