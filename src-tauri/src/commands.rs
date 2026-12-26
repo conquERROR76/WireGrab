@@ -158,6 +158,24 @@ pub async fn list_downloads(state: State<'_, Arc<AppState>>) -> Result<Vec<Downl
     Ok(state.store.list_downloads().await)
 }
 
+#[tauri::command]
+pub async fn open_external_url(url: String) -> Result<(), String> {
+    let normalized = normalize_url(&url)?;
+    #[cfg(windows)]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", &normalized])
+            .spawn()
+            .map_err(|e| format!("Bağlantı açılamadı: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = normalized;
+        Ok(())
+    }
+}
+
 fn normalize_url(input: &str) -> Result<String, String> {
     let trimmed = input.trim();
     if trimmed.is_empty() {

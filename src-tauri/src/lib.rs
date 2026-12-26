@@ -62,6 +62,7 @@ pub fn run() {
             commands::start_download,
             commands::list_downloads,
             commands::get_platform_info,
+            commands::open_external_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running WireGrab");

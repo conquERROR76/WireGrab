@@ -11,6 +11,8 @@
 [![Windows](https://img.shields.io/badge/Windows-Portable%20EXE-0078D6?logo=windows&logoColor=white)](https://github.com/conquERROR76/WireGrab/releases/latest)
 [![Android](https://img.shields.io/badge/Android-ARM64%20APK-3DDC84?logo=android&logoColor=white)](https://github.com/conquERROR76/WireGrab/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Destek%20Ol-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/conquERROR76)
+[![Öneri / Geri Bildirim](https://img.shields.io/badge/GitHub-%C3%96neri%20%2F%20Geri%20Bildirim-181717?logo=github&logoColor=white)](https://github.com/conquERROR76/WireGrab/issues/new)
 
 [İndir (Releases)](https://github.com/conquERROR76/WireGrab/releases) • [Özellikler](#-özellikler) • [Mimari](#-mimari) • [Kaynak Koddan Derleme](#-kaynak-koddan-derleme)
 

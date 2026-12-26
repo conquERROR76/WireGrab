@@ -293,4 +293,28 @@ els.urlInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") els.sniffBtn.click();
 });
 
+const SUPPORT_URLS = {
+  bmc: "https://buymeacoffee.com/conquERROR76",
+  githubIssues: "https://github.com/conquERROR76/WireGrab/issues/new",
+};
+
+async function openExternal(url) {
+  try {
+    if (window.WireGrabAndroid?.openExternalUrl) {
+      window.WireGrabAndroid.openExternalUrl(url);
+      return;
+    }
+    if (invoke) {
+      await invoke("open_external_url", { url });
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  } catch (e) {
+    showToast(`Bağlantı açılamadı: ${e}`, true);
+  }
+}
+
+document.getElementById("bmcBtn")?.addEventListener("click", () => openExternal(SUPPORT_URLS.bmc));
+document.getElementById("feedbackBtn")?.addEventListener("click", () => openExternal(SUPPORT_URLS.githubIssues));
+
 init();

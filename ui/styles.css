@@ -409,6 +409,27 @@ body {
   display: none !important;
 }
 
+.app-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-bmc {
+  background: #ffdd00;
+  color: #111827;
+  font-weight: 700;
+}
+
+.btn-bmc:hover {
+  background: #facc15;
+}
+
 @media (max-width: 640px) {
   .app-shell {
     padding: 12px;
