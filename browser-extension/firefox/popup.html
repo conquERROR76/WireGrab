@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>WireGrab Bridge</title>
+  <style>
+    body {
+      width: 296px;
+      margin: 0;
+      padding: 14px;
+      background: #0D0D0F;
+      color: #F5F5F7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 4px; }
+    .dot { color: #FFDD00; }
+    .right { display: flex; align-items: center; gap: 6px; }
+    .lang { background: #18181D; border: 1px solid #2A2A32; color: #F5F5F7; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #1E1E24; color: #9A9AA6; }
+    .pill.ok { background: rgba(34,197,94,0.18); color: #4ADE80; }
+    .pill.err { background: rgba(239,68,68,0.18); color: #FCA5A5; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #2A2A32; font-size: 13px; }
+    .row input { accent-color: #FFDD00; width: 16px; height: 16px; cursor: pointer; }
+    .btn { width: 100%; margin-top: 8px; border: none; border-radius: 8px; padding: 9px; font-weight: 700; font-size: 12px; cursor: pointer; background: #FFDD00; color: #0D0D0F; }
+    .btn:hover { background: #E6C700; }
+    .hint { font-size: 11px; color: #9A9AA6; margin-top: 8px; line-height: 1.45; }
+    .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #2A2A32; font-size: 11px; }
+    .footer a { color: #FFDD00; text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+    .footer a.muted { color: #9A9AA6; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="brand">WireGrab<span class="dot">.</span> Bridge</div>
+    <div class="right">
+      <button id="langBtn" class="lang">EN</button>
+      <span id="statusPill" class="pill">...</span>
+    </div>
+  </div>
+  <div class="row">
+    <span id="autoLabel">Otomatik Yakalama</span>
+    <input id="autoToggle" type="checkbox" checked />
+  </div>
+  <button id="checkBtn" class="btn">Bağlantıyı Yenile</button>
+  <div id="infoText" class="hint">127.0.0.1:47621</div>
+  <div class="footer">
+    <a href="https://buymeacoffee.com/bykyo" target="_blank" rel="noopener">☕ Buy Me a Coffee</a>
+    <a id="issueLink" class="muted" href="https://github.com/conquERROR76/WireGrab/issues/new" target="_blank" rel="noopener">GitHub Öneri</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

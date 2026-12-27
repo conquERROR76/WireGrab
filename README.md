@@ -78,7 +78,39 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 | **Windows (x64) — Taşınabilir** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmez, çift tıklayıp doğrudan çalıştırabilirsiniz. |
 | **Windows (x64) — Kurulum** | `WireGrab-Setup-0.2.0-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
 | **Android (ARM64 APK)** | `WireGrab-Android-arm64.apk` | Gerçek telefonlar (`arm64-v8a`) için imzalı Android APK. |
-| **Chrome / Edge Eklentisi** | `browser-extension/` | `chrome://extensions` → Geliştirici Modu → **Paketlenmemiş öğe yükle** ile yükleyin. |
+| **Tarayıcı Köprüsü Eklentisi** | `WireGrab-Browser-Extension-v0.2.0.zip` | Chrome, Edge, Opera, Opera GX, Brave, Vivaldi, Arc, Firefox, Zen, LibreWolf, Floorp ve Waterfox için tek paket. |
+
+---
+
+## 🔌 Tarayıcı Köprüsü Eklentisi (Ne İşe Yarar & Nasıl Kurulur?)
+
+### Ne işe yarar?
+Üyelik veya oturum gerektiren sitelerde (eğitim platformları, sosyal medya, özel video siteleri vb.) WireGrab'in gömülü tarayıcısından **tekrar giriş yapmanıza gerek kalmaz**.
+
+1. **WireGrab masaüstü uygulamasını açık tutun** (arka planda yalnızca kendi bilgisayarınızdan erişilen `127.0.0.1:47621` köprüsünü açar).
+2. Her zaman kullandığınız tarayıcıda (Chrome, Opera GX, Zen, Firefox vb.) normal şekilde gezip videoyu veya sesi oynatın.
+3. Eklenti, sayfadaki medya isteklerini (`.mp4`, `.m3u8`, `.mpd`, `.mp3` vb.) mevcut oturum başlıklarıyla birlikte anında WireGrab'in **Yakalananlar** listesine aktarır.
+
+### Nasıl kurulur?
+
+Önce **[Releases](https://github.com/conquERROR76/WireGrab/releases/latest)** sayfasından `WireGrab-Browser-Extension-v0.2.0.zip` dosyasını indirip bir klasöre çıkarın. İçinden iki klasör çıkacaktır: `chromium` ve `firefox`.
+
+#### 1) Chrome, Edge, Opera, Opera GX, Brave, Vivaldi, Arc ve diğer Chromium tarayıcılar
+1. Tarayıcının adres çubuğuna aşağıdakini yazıp `Enter`'a basın:
+   - **Chrome:** `chrome://extensions`
+   - **Edge:** `edge://extensions`
+   - **Opera / Opera GX:** `opera://extensions`
+   - **Brave:** `brave://extensions`
+   - **Vivaldi:** `vivaldi://extensions`
+2. Sağ üst köşeden **Geliştirici Modu (Developer Mode)** anahtarını açın.
+3. **Paketlenmemiş öğe yükle (Load unpacked)** butonuna tıklayın ve çıkardığınız **`chromium`** klasörünü seçin.
+4. Eklenti simgesine tıkladığınızda **`v0.2.0 • OK`** yazıyorsa köprü hazırdır.
+
+#### 2) Firefox, Zen Browser, LibreWolf, Floorp, Waterfox ve diğer Gecko tarayıcılar
+1. Adres çubuğuna `about:debugging#/runtime/this-firefox` yazıp `Enter`'a basın.
+2. **Geçici Eklenti Yükle (Load Temporary Add-on...)** butonuna tıklayın.
+3. Çıkardığınız **`firefox`** klasörünün içindeki **`manifest.json`** dosyasını seçin.
+4. Eklenti araç çubuğuna eklenir; WireGrab açıkken **`v0.2.0 • OK`** durumunu gösterir. *(Not: Firefox'ta geçici eklentiler tarayıcı kapatılıp açıldığında tekrar yüklenir; kalıcı kurulum için `about:config` → `xpinstall.signatures.required = false` destekleyen sürümlerde `firefox` klasörü `.xpi` olarak paketlenebilir.)*
 
 ---
 

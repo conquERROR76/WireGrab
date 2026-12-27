@@ -2,7 +2,10 @@
   "manifest_version": 3,
   "name": "WireGrab Bridge",
   "version": "0.2.0",
-  "description": "Send live media requests from Chrome/Edge directly to the WireGrab desktop app.",
+  "description": "Chrome, Edge, Opera GX, Brave, Vivaldi ve Arc'tan canlı medya isteklerini WireGrab'e aktarır.",
+  "icons": {
+    "128": "icon.png"
+  },
   "permissions": ["webRequest", "activeTab", "storage"],
   "host_permissions": ["<all_urls>", "http://127.0.0.1:47621/*"],
   "background": {
@@ -10,6 +13,9 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "WireGrab Bridge"
+    "default_title": "WireGrab Bridge",
+    "default_icon": {
+      "128": "icon.png"
+    }
   }
 }
