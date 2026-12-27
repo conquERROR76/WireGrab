@@ -48,25 +48,72 @@ pub async fn open_browser_session(
     app: AppHandle,
     state: State<'_, Arc<AppState>>,
     url: String,
+    picker_mode: Option<bool>,
+    lang: Option<String>,
 ) -> Result<String, String> {
     let normalized = normalize_url(&url)?;
+    let picker = picker_mode.unwrap_or(false);
+    let lang_str = lang.as_deref().unwrap_or("tr");
 
     #[cfg(windows)]
     {
-        crate::sniffer_win::open_and_attach(&app, &normalized, state.event_tx.clone())?;
+        crate::sniffer_win::open_and_attach(
+            &app,
+            &normalized,
+            state.event_tx.clone(),
+            picker,
+            lang_str,
+        )?;
         return Ok(format!("Canlı yakalama başlatıldı: {normalized}"));
     }
 
     #[cfg(target_os = "android")]
     {
-        let _ = (&app, &state);
+        let _ = (&app, &state, picker, lang_str);
         return crate::sniffer_android::open_sniffer_webview(&normalized);
     }
 
     #[cfg(not(any(windows, target_os = "android")))]
     {
-        let _ = (&app, &state);
+        let _ = (&app, &state, picker, lang_str);
         Err("Gömülü ağ dinleyici bu platformda henüz aktif değil; URL Probe modunu kullanın.".into())
+    }
+}
+
+#[tauri::command]
+pub async fn open_browser_picker_mode(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    url: Option<String>,
+    lang: Option<String>,
+) -> Result<String, String> {
+    let lang_str = lang.as_deref().unwrap_or("tr");
+
+    #[cfg(windows)]
+    {
+        if crate::sniffer_win::set_picker_mode(&app, true, lang_str) {
+            return Ok("Tarayıcı seçici modu etkinleştirildi.".to_string());
+        }
+        let fallback_url = url
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("https://www.google.com");
+        let normalized = normalize_url(fallback_url)?;
+        crate::sniffer_win::open_and_attach(
+            &app,
+            &normalized,
+            state.event_tx.clone(),
+            true,
+            lang_str,
+        )?;
+        return Ok(format!("Tarayıcı seçici modu açıldı: {normalized}"));
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (&app, &state, url, lang_str);
+        Ok("Tarayıcı seçici modu".to_string())
     }
 }
 

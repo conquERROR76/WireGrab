@@ -348,7 +348,12 @@ fn serve_file_with_range(
                     format!("bytes {start}-{end}/{total_len}"),
                 )
                 .header(header::CONTENT_LENGTH, chunk_len.to_string())
+                .header("X-WireGrab-File-Size", total_len.to_string())
                 .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+                .header(
+                    header::ACCESS_CONTROL_EXPOSE_HEADERS,
+                    "X-WireGrab-File-Size, Content-Length, Content-Type",
+                )
                 .header(header::CACHE_CONTROL, "private, max-age=300")
                 .body(body)
                 .unwrap();
@@ -370,7 +375,12 @@ fn serve_file_with_range(
         .header(header::CONTENT_TYPE, mime_type)
         .header(header::ACCEPT_RANGES, "bytes")
         .header(header::CONTENT_LENGTH, total_len.to_string())
+        .header("X-WireGrab-File-Size", total_len.to_string())
         .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(
+            header::ACCESS_CONTROL_EXPOSE_HEADERS,
+            "X-WireGrab-File-Size, Content-Length, Content-Type",
+        )
         .header(header::CACHE_CONTROL, "private, max-age=300")
         .body(body)
         .unwrap()

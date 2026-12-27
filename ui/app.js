@@ -8,6 +8,9 @@ const I18N = {
     previewMode: "Önizleme Modu (Tauri yok)",
     closeBrowser: "Tarayıcıyı Kapat",
     closeBrowserTitle: "Tarayıcı oturumunu kapat",
+    browserMode: "🎯 Tarayıcı Modu",
+    browserModeTitle: "Tarayıcıda videoya veya görsele tıklayarak listeye ekle",
+    toastBrowserPickerOpened: "Tarayıcı Modu aktif — sayfada yakalamak istediğin video veya görsele tıkla.",
     clear: "Temizle",
     clearTitle: "Yakalanan listeyi temizle",
     urlPlaceholder: "Site veya medya linki yapıştırın (örn: https://example.com)...",
@@ -61,6 +64,9 @@ const I18N = {
     previewMode: "Preview Mode (No Tauri)",
     closeBrowser: "Close Browser",
     closeBrowserTitle: "Close browser session",
+    browserMode: "🎯 Browser Mode",
+    browserModeTitle: "Click any video or image in the browser to add it to the list",
+    toastBrowserPickerOpened: "Browser Mode active — click any video or image on the page to add it.",
     clear: "Clear",
     clearTitle: "Clear captured list",
     urlPlaceholder: "Paste a site or media link (e.g. https://example.com)...",
@@ -124,6 +130,7 @@ const state = {
 };
 
 const cardNodeCache = new Map();
+const mediaMetaCache = new Map();
 
 const els = {
   platformBadge: document.getElementById("platformBadge"),
@@ -132,6 +139,7 @@ const els = {
   sniffBtn: document.getElementById("sniffBtn"),
   probeBtn: document.getElementById("probeBtn"),
   closeBrowserBtn: document.getElementById("closeBrowserBtn"),
+  browserModeBtn: document.getElementById("browserModeBtn"),
   clearBtn: document.getElementById("clearBtn"),
   statusToast: document.getElementById("statusToast"),
   captureCount: document.getElementById("captureCount"),
@@ -295,7 +303,104 @@ function hideHoverPopover() {
   els.hoverPreviewPopover?.classList.add("hidden");
 }
 
-function createThumbElement(item) {
+function getFormatLabel(item) {
+  const ext = (item.extension || "").toUpperCase();
+  if (ext) return ext;
+  const mime = (item.mimeType || "").toLowerCase();
+  if (mime.includes("mpegurl")) return "HLS";
+  if (mime.includes("dash+xml")) return "DASH";
+  const sub = mime.split("/")[1];
+  if (sub) return sub.split(";")[0].split("+")[0].toUpperCase();
+  return categoryLabel(item.category).toUpperCase();
+}
+
+function resolutionLabel(w, h, isVideo) {
+  if (!w || !h) return null;
+  if (!isVideo) return `${w}×${h}`;
+  const minDim = Math.min(w, h);
+  let tier = "";
+  if (minDim >= 2160) tier = " 4K";
+  else if (minDim >= 1440) tier = " 2K";
+  else if (minDim >= 1080) tier = " 1080p";
+  else if (minDim >= 720) tier = " 720p";
+  else if (minDim >= 480) tier = " 480p";
+  else if (minDim >= 360) tier = " 360p";
+  return `${w}×${h}${tier}`;
+}
+
+function formatBitrate(sizeBytes, durationSec) {
+  if (!sizeBytes || !durationSec || !Number.isFinite(durationSec) || durationSec <= 0.2) return null;
+  const bps = (sizeBytes * 8) / durationSec;
+  if (bps >= 1_000_000) return `~${(bps / 1_000_000).toFixed(2)} Mbps`;
+  if (bps >= 1_000) return `~${Math.round(bps / 1_000)} kbps`;
+  return `~${Math.round(bps)} bps`;
+}
+
+function renderMediaMeta(metaEl, item) {
+  if (!metaEl) return;
+  const extra = mediaMetaCache.get(item.id) || {};
+  const parts = [];
+
+  const fmt = getFormatLabel(item);
+  parts.push({ text: fmt, strong: true });
+
+  if (item.mimeType) {
+    parts.push({ text: item.mimeType, strong: false });
+  }
+
+  const res = resolutionLabel(extra.width, extra.height, item.category === "video");
+  if (res) {
+    parts.push({ text: res, strong: true });
+  }
+
+  if (item.category === "video" && extra.duration && Number.isFinite(extra.duration) && extra.duration > 0) {
+    parts.push({ text: formatDuration(extra.duration), strong: false });
+  }
+
+  const effectiveSize = extra.sizeBytes ?? item.sizeBytes;
+  if (item.category === "video") {
+    const br = formatBitrate(effectiveSize, extra.duration);
+    if (br) {
+      parts.push({ text: br, strong: true });
+    }
+  }
+
+  parts.push({ text: formatBytes(effectiveSize), strong: effectiveSize != null });
+
+  if (item.statusCode) {
+    parts.push({ text: `HTTP ${item.statusCode}`, strong: false });
+  }
+
+  metaEl.innerHTML = parts
+    .map(
+      (p) =>
+        `<span class="meta-item${p.strong ? " meta-item-strong" : ""}">${escapeHtml(p.text)}</span>`
+    )
+    .join(`<span class="meta-sep" aria-hidden="true"></span>`);
+}
+
+function updateItemExtraMeta(item, patch, metaEl) {
+  const prev = mediaMetaCache.get(item.id) || {};
+  const next = { ...prev, ...patch };
+  mediaMetaCache.set(item.id, next);
+  renderMediaMeta(metaEl, item);
+}
+
+async function probeCachedPreviewSize(item, previewUrl, metaEl) {
+  if (item.sizeBytes != null || !state.previewBaseUrl) return;
+  const existing = mediaMetaCache.get(item.id);
+  if (existing && existing.sizeBytes != null) return;
+  try {
+    const resp = await fetch(previewUrl, { method: "HEAD" });
+    const szHeader = resp.headers.get("X-WireGrab-File-Size") || resp.headers.get("Content-Length");
+    const parsed = szHeader ? Number(szHeader) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) {
+      updateItemExtraMeta(item, { sizeBytes: parsed }, metaEl);
+    }
+  } catch (_) {}
+}
+
+function createThumbElement(item, metaEl) {
   const wrap = document.createElement("div");
   wrap.className = "media-thumb";
 
@@ -323,6 +428,10 @@ function createThumbElement(item) {
     const loader = new Image();
     loader.crossOrigin = "anonymous";
     loader.onload = () => {
+      if (loader.naturalWidth > 0 && loader.naturalHeight > 0) {
+        updateItemExtraMeta(item, { width: loader.naturalWidth, height: loader.naturalHeight }, metaEl);
+      }
+      probeCachedPreviewSize(item, previewUrl, metaEl);
       try {
         const ctx = canvas.getContext("2d");
         if (ctx && loader.naturalWidth > 0 && loader.naturalHeight > 0) {
@@ -335,7 +444,6 @@ function createThumbElement(item) {
           ctx.drawImage(loader, dx, dy, dw, dh);
         }
       } catch (_) {
-        // Fallback if canvas is tainted
         animImg.src = previewUrl;
         wrap.classList.add("is-playing");
       }
@@ -371,6 +479,12 @@ function createThumbElement(item) {
     img.src = previewUrl;
     img.loading = "lazy";
     img.alt = "";
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        updateItemExtraMeta(item, { width: img.naturalWidth, height: img.naturalHeight }, metaEl);
+      }
+      probeCachedPreviewSize(item, previewUrl, metaEl);
+    };
     img.onerror = () => {
       wrap.innerHTML = `<div class="thumb-fallback">🖼️</div>`;
     };
@@ -413,13 +527,23 @@ function createThumbElement(item) {
     let rafId = 0;
 
     video.addEventListener("loadedmetadata", () => {
+      const patch = {};
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        patch.width = video.videoWidth;
+        patch.height = video.videoHeight;
+      }
       if (Number.isFinite(video.duration) && video.duration > 0) {
         totalDuration = video.duration;
+        patch.duration = totalDuration;
         badge.textContent = formatDuration(totalDuration);
         try {
           video.currentTime = Math.min(0.1, totalDuration * 0.05);
         } catch (_) {}
       }
+      if (Object.keys(patch).length > 0) {
+        updateItemExtraMeta(item, patch, metaEl);
+      }
+      probeCachedPreviewSize(item, previewUrl, metaEl);
     });
 
     video.addEventListener("error", () => {
@@ -492,8 +616,6 @@ function createCaptureCardElement(item) {
   card.className = "media-card";
   card.dataset.mediaId = item.id;
 
-  const thumb = createThumbElement(item);
-
   const info = document.createElement("div");
   info.className = "media-info";
   info.innerHTML = `
@@ -502,12 +624,13 @@ function createCaptureCardElement(item) {
       <span class="media-name">${escapeHtml(item.filename)}</span>
     </div>
     <div class="media-url" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
-    <div class="media-meta">
-      <span>${escapeHtml(item.mimeType)}</span>
-      <span>${formatBytes(item.sizeBytes)}</span>
-      ${item.statusCode ? `<span>HTTP ${item.statusCode}</span>` : ""}
-    </div>
+    <div class="media-meta"></div>
   `;
+
+  const metaEl = info.querySelector(".media-meta");
+  renderMediaMeta(metaEl, item);
+
+  const thumb = createThumbElement(item, metaEl);
 
   const actions = document.createElement("div");
   actions.className = "media-actions";
@@ -665,13 +788,34 @@ els.sniffBtn.addEventListener("click", async () => {
   try {
     const target = /^https?:\/\//i.test(url) ? url : `https://${url}`;
     if (window.WireGrabAndroid?.openBrowser) {
-      window.WireGrabAndroid.openBrowser(target, state.lang);
+      window.WireGrabAndroid.openBrowser(target, state.lang, false);
       showToast(t("toastSniffStarted", target));
       return;
     }
-    await invoke("open_browser_session", { url: target });
+    await invoke("open_browser_session", { url: target, pickerMode: false, lang: state.lang });
     els.closeBrowserBtn.classList.remove("hidden");
     showToast(t("toastSniffStarted", target));
+  } catch (e) {
+    showToast(String(e), true);
+  }
+});
+
+els.browserModeBtn?.addEventListener("click", async () => {
+  const rawUrl = els.urlInput.value.trim();
+  const target = rawUrl
+    ? /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : `https://${rawUrl}`
+    : "https://www.google.com";
+  try {
+    if (window.WireGrabAndroid?.openBrowser) {
+      window.WireGrabAndroid.openBrowser(target, state.lang, true);
+      showToast(t("toastBrowserPickerOpened"));
+      return;
+    }
+    await invoke("open_browser_picker_mode", { url: rawUrl || null, lang: state.lang });
+    els.closeBrowserBtn.classList.remove("hidden");
+    showToast(t("toastBrowserPickerOpened"));
   } catch (e) {
     showToast(String(e), true);
   }
@@ -702,6 +846,7 @@ els.clearBtn.addEventListener("click", async () => {
   await invoke("clear_captures");
   state.captures = [];
   cardNodeCache.clear();
+  mediaMetaCache.clear();
   renderCaptures();
   showToast(t("toastCleared"));
 });

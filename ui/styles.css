@@ -560,10 +560,30 @@ body {
 
 .media-meta {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
   font-size: 11px;
   color: var(--muted);
   flex-wrap: wrap;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.meta-item-strong {
+  color: #E4E4EC;
+  font-weight: 600;
+}
+
+.meta-sep {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 221, 0, 0.55);
+  flex-shrink: 0;
 }
 
 .media-actions {

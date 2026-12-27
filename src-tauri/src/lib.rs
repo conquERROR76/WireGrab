@@ -85,6 +85,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_browser_session,
+            commands::open_browser_picker_mode,
             commands::close_browser_session,
             commands::probe_media_url,
             commands::ingest_network_event,

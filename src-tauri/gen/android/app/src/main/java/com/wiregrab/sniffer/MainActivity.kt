@@ -20,10 +20,12 @@ class MainActivity : TauriActivity() {
 
   inner class AndroidBridge {
     @JavascriptInterface
-    fun openBrowser(url: String) {
+    fun openBrowser(url: String, lang: String = "tr", pickerMode: Boolean = false) {
       runOnUiThread {
         val intent = Intent(this@MainActivity, SnifferBrowserActivity::class.java)
         intent.putExtra("url", url)
+        intent.putExtra("lang", lang)
+        intent.putExtra("pickerMode", pickerMode)
         startActivity(intent)
       }
     }
