@@ -1,24 +1,25 @@
 <div align="center">
 
-![WireGrab Banner](docs/images/banner.jpg)
+<img src="docs/images/banner.jpg" alt="WireGrab Banner" width="100%" />
 
-# WireGrab
+# WireGrab.
 
-**Ağ Trafiği (DevTools Network) Tabanlı Medya Yakalayıcı & İndirici — Windows PC & Android**  
+**Ağ Trafiği (DevTools Network) Tabanlı Medya Yakalayıcı & İndirici — Windows PC & Android**<br />
 *Network Media Sniffer & Downloader — Windows PC & Android*
 
-[![bykyo](https://img.shields.io/badge/bykyo-Brand%20Theme-FFDD00?style=flat-square&labelColor=0D0D0F)](https://buymeacoffee.com/bykyo)
-[![Rust](https://img.shields.io/badge/Rust-1.80%2B-FFDD00?style=flat-square&logo=rust&logoColor=FFDD00&labelColor=0D0D0F)](https://www.rust-lang.org/)
-[![Tauri v2](https://img.shields.io/badge/Tauri-v2-FFDD00?style=flat-square&logo=tauri&logoColor=FFDD00&labelColor=0D0D0F)](https://v2.tauri.app/)
-[![Windows](https://img.shields.io/badge/Windows-Portable%20%26%20Setup-F5F5F7?style=flat-square&logo=windows&logoColor=FFDD00&labelColor=0D0D0F)](https://github.com/conquERROR76/WireGrab/releases/latest)
-[![Android](https://img.shields.io/badge/Android-ARM64%20APK-F5F5F7?style=flat-square&logo=android&logoColor=FFDD00&labelColor=0D0D0F)](https://github.com/conquERROR76/WireGrab/releases/latest)
-[![Languages](https://img.shields.io/badge/Dil%20%2F%20Lang-TR%20%7C%20EN-FFDD00?style=flat-square&labelColor=0D0D0F)](#-english-summary)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F5F5F7?style=flat-square&labelColor=0D0D0F)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v0.1.0-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
+[![bykyo](https://img.shields.io/badge/bykyo-Brand%20Theme-18181d?style=for-the-badge&labelColor=0d0d0f)](https://buymeacoffee.com/bykyo)
+[![Language](https://img.shields.io/badge/Language-TR%20%7C%20EN-ffdd00?style=for-the-badge&labelColor=0d0d0f)](#-english-summary)
+[![License](https://img.shields.io/badge/License-MIT-18181d?style=for-the-badge&labelColor=0d0d0f)](LICENSE)
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Destek%20Ol%20%2F%20Support-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=0D0D0F)](https://buymeacoffee.com/bykyo)
-[![Öneri / Geri Bildirim](https://img.shields.io/badge/GitHub-%C3%96neri%20%2F%20Feedback-0D0D0F?style=for-the-badge&logo=github&logoColor=FFDD00)](https://github.com/conquERROR76/WireGrab/issues/new)
+[![Windows](https://img.shields.io/badge/Windows-Portable%20%26%20Setup-18181d?style=for-the-badge&logo=windows&logoColor=ffdd00&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases/latest)
+[![Android](https://img.shields.io/badge/Android-ARM64%20APK-18181d?style=for-the-badge&logo=android&logoColor=ffdd00&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases/latest)
+[![Rust + Tauri v2](https://img.shields.io/badge/Rust-Tauri%20v2-18181d?style=for-the-badge&logo=rust&logoColor=ffdd00&labelColor=0d0d0f)](#-mimari)
 
-[İndir (Releases)](https://github.com/conquERROR76/WireGrab/releases) • [Özellikler](#-özellikler) • [Mimari](#-mimari) • [English](#-english-summary) • [Derleme](#-kaynak-koddan-derleme)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Destek%20Ol%20%2F%20Support-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=ffdd00&labelColor=18181d)](https://buymeacoffee.com/bykyo)
+[![Öneri / Geri Bildirim](https://img.shields.io/badge/GitHub-%C3%96neri%20%2F%20Feedback-0d0d0f?style=for-the-badge&logo=github&logoColor=ffdd00&labelColor=18181d)](https://github.com/conquERROR76/WireGrab/issues/new)
+
+[İndir (Releases)](https://github.com/conquERROR76/WireGrab/releases) · [Özellikler](#-özellikler) · [Mimari](#-mimari) · [English](#-english-summary) · [Derleme](#-kaynak-koddan-derleme)
 
 </div>
 
