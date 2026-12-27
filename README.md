@@ -7,7 +7,7 @@
 **Ağ Trafiği (DevTools Network) Tabanlı Medya Yakalayıcı & İndirici — Windows PC & Android**<br />
 *Network Media Sniffer & Downloader — Windows PC & Android*
 
-[![Release](https://img.shields.io/badge/Release-v0.1.2-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
+[![Release](https://img.shields.io/badge/Release-v0.2.0-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
 [![bykyo](https://img.shields.io/badge/bykyo-Brand%20Theme-18181d?style=for-the-badge&labelColor=0d0d0f)](https://buymeacoffee.com/bykyo)
 [![Language](https://img.shields.io/badge/Language-TR%20%7C%20EN-ffdd00?style=for-the-badge&labelColor=0d0d0f)](#-english-summary)
 [![License](https://img.shields.io/badge/License-MIT-18181d?style=for-the-badge&labelColor=0d0d0f)](LICENSE)
@@ -19,7 +19,7 @@
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Destek%20Ol%20%2F%20Support-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=ffdd00&labelColor=18181d)](https://buymeacoffee.com/bykyo)
 [![Öneri / Geri Bildirim](https://img.shields.io/badge/GitHub-%C3%96neri%20%2F%20Feedback-0d0d0f?style=for-the-badge&logo=github&logoColor=ffdd00&labelColor=18181d)](https://github.com/conquERROR76/WireGrab/issues/new)
 
-[İndir (Releases)](https://github.com/conquERROR76/WireGrab/releases) · [Özellikler](#-özellikler) · [Mimari](#-mimari) · [English](#-english-summary) · [Derleme](#-kaynak-koddan-derleme)
+[İndir (Releases)](https://github.com/conquERROR76/WireGrab/releases) · [Özellikler](#-özellikler) · [v0.2.0 Yenilikleri](#-v020-yenilikleri) · [Mimari](#-mimari) · [English](#-english-summary) · [Derleme](#-kaynak-koddan-derleme)
 
 </div>
 
@@ -33,7 +33,7 @@
 - **Çift Dil (TR / EN):** Varsayılan **Türkçe** açılır; üst çubuktaki **TR / EN** anahtarıyla anında eksiksiz İngilizceye geçer.
 
 <div align="center">
-  <img src="docs/images/showcase.jpg" alt="WireGrab PC ve Android Arayüzü" width="90%" />
+  <img src="docs/images/showcase.jpg" alt="WireGrab v0.2.0 Gerçek Uygulama İçi Görünümü (Masaüstü & Mobil)" width="96%" />
 </div>
 
 ---
@@ -41,22 +41,31 @@
 ## ✨ Özellikler
 
 - **📡 Gerçek Zamanlı Ağ Trafiği Yakalama**
-  - **Windows:** Gömülü **WebView2** (`ICoreWebView2_2::add_WebResourceResponseReceived`) üzerinden sayfadaki tüm ağ yanıtlarını anlık dinler.
-  - **Android:** Native Kotlin `WebViewClient.shouldInterceptRequest` + JNI köprüsü üzerinden canlı istekleri Rust çekirdeğine aktarır.
-- **🧠 Akıllı Medya Sınıflandırma & Gürültü Filtreleme**
-  - MIME tipi, uzantı ve boyuta göre otomatik kategorizasyon:
-    - **Video:** `.mp4`, `.webm`, `.mkv`, `.mov`, `.ts`, `.m4s`
-    - **Akış (Stream):** `.m3u8` (HLS), `.mpd` (DASH)
-    - **Ses:** `.mp3`, `.m4a`, `.wav`, `.ogg`, `.aac`, `.flac`, `.opus`
-    - **Görsel & Belge:** `.png`, `.jpg`, `.webp`, `.svg`, `.gif`, `.pdf`, `.zip`
-  - Analitik, reklam, takipçi script'leri ve 1×1 takip piksellerini otomatik eler.
-- **⚡ Tek Tıkla İndirme & Oturum Başlığı Aktarımı**
-  - Orijinal isteğin `Referer`, `User-Agent`, `Cookie`, `Origin` başlıklarını otomatik korur.
-  - **Saf Rust HLS (`.m3u8`) İndirici:** Master playlist içinden en yüksek kaliteli akışı seçip parçaları indirir; PC'de `ffmpeg` kuruluysa otomatik `.mp4` formatına birleştirir (remux).
-- **🌐 Çift Dil Desteği (TR / EN)**
-  - Uygulama içi tek tıkla **Türkçe** ve **İngilizce** geçişi (tercih kaydedilir).
-- **🔍 Direkt URL Tarama (Probe)**
-  - Tarayıcı açmadan doğrudan medya/akış linkini yapıştırıp analiz etme ve indirme.
+  - **Windows:** Gömülü **WebView2** (`ICoreWebView2_2::add_WebResourceResponseReceived`) + **Tarayıcı Seçici Modu** (sayfadaki video/görsele tıklayıp ekleme).
+  - **Android:** Native Kotlin `WebViewClient.shouldInterceptRequest` + JNI köprüsü + **Paylaş Menüsü (Share Intent)** desteği.
+  - **Chrome / Edge Eklenti Köprüsü (`browser-extension/`):** Kendi ana tarayıcınızdan `127.0.0.1:47621` yerel köprüsü üzerinden tek tıkla/otomatik medya aktarımı.
+- **⚡ Gelişmiş Akış & İndirme Motoru (`wiregrab-core`)**
+  - **Paralel HLS (`.m3u8`) İndirici:** 6 eşzamanlı iş parçacığı ile hızlı segment indirme, **Kalite (1080p/720p/480p) & Ses Kanalı Seçici**, saf Rust **AES-128 (`#EXT-X-KEY`)** şifre çözme ve PC'de `ffmpeg` ile otomatik `.mp4` birleştirme.
+  - **Gerçek DASH (`.mpd`) İndirici:** XML manifest ayrıştırma (`SegmentTemplate`, `SegmentTimeline`, `SegmentList`), video + ses paralel indirme ve PC'de tek `.mp4` mux.
+  - **Tam İndirme Kontrolü:** Eşzamanlı indirme kuyruğu (3 görev), **Duraklat / Devam Et (HTTP Range)**, **İptal / Yeniden Dene**, anlık hız (MB/s), tahmini kalan süre (ETA), kayıt klasörü seçici, **Aç / Klasörde Göster** ve kalıcı indirme geçmişi.
+  - **FFmpeg Araçları (PC):** Seçilen ayrı **Video + Ses** öğelerini tek `.mp4` olarak birleştirme ve videolardan tek tıkla **MP3 / M4A ses çıkarma**.
+- **🧠 Akıllı Sınıflandırma, Sıralama & Önizleme**
+  - Video, Akış (HLS/DASH), Ses, Görsel ve Belge ayrımı; reklam/analitik/takip pikseli eleme.
+  - **Sıralama & Filtreler:** Boyuta göre sıralama (Büyük → Küçük), minimum boyut filtresi, `.ts`/`.m4s` segment gizleme, **Toplu Seçim & Toplu İndirme**.
+  - **Uygulama İçi Önizleme & Oynatıcı:** Video hover scrub, GIF kare dondurma, görsel hover büyütme, tam ekran **Modal Medya Oynatıcı**, indirme öncesi dosya adı düzenleme, **cURL olarak kopyala** (tüm başlıklarıyla) ve isteğe bağlı **Pano İzleyici**.
+
+---
+
+## 🆕 v0.2.0 Yenilikleri
+
+- Paralel 6-worker HLS indirici, **HLS kalite & ses kanalı seçici** ve saf Rust **AES-128** şifre çözme
+- Gerçek **DASH (`.mpd`)** manifest ayrıştırıcı & indirici
+- **Duraklat / Devam Et (HTTP Range)**, **İptal**, **Yeniden Dene**, anlık hız (`MB/s`), tahmini süre (`ETA`) ve 3'lü eşzamanlı kuyruk
+- Kayıt klasörü seçici, tamamlanan dosyalarda **Aç** / **Klasörde Göster** ve kalıcı JSON indirme geçmişi
+- **Toplu Seçim & Toplu İndirme**, boyuta göre sıralama, minimum boyut filtresi ve `.ts`/`.m4s` segment gizleme
+- FFmpeg ile **Video + Ses Birleştirme (Mux)** ve **Sadece Ses Çıkarma (MP3/M4A)**
+- Uygulama içi **Modal Medya Oynatıcı**, indirme öncesi dosya adı düzenleme, **Copy as cURL** ve **Pano İzleyici**
+- Masaüstü için **Chrome / Edge Eklenti Köprüsü (`127.0.0.1:47621`)** ve Android için **Paylaş Menüsü (Share Intent)**
 
 ---
 
@@ -67,18 +76,19 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 | Platform | Dosya | Açıklama |
 | :--- | :--- | :--- |
 | **Windows (x64) — Taşınabilir** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmez, çift tıklayıp doğrudan çalıştırabilirsiniz. |
-| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.1.2-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
+| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.2.0-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
 | **Android (ARM64 APK)** | `WireGrab-Android-arm64.apk` | Gerçek telefonlar (`arm64-v8a`) için imzalı Android APK. |
+| **Chrome / Edge Eklentisi** | `browser-extension/` | `chrome://extensions` → Geliştirici Modu → **Paketlenmemiş öğe yükle** ile yükleyin. |
 
 ---
 
 ## 🌍 English Summary
 
-**WireGrab** is a cross-platform (**Windows & Android**) network media sniffer & downloader built with **Rust + Tauri v2**. Instead of manually inspecting DevTools `F12` → `Network` requests, WireGrab intercepts live media traffic, filters out trackers/ads, and downloads videos, audio, images, documents, and **HLS (`.m3u8`)** streams with original session headers (`Referer`, `User-Agent`, `Cookie`).
+**WireGrab** is a cross-platform (**Windows & Android**) network media sniffer & downloader built with **Rust + Tauri v2**. Instead of manually inspecting DevTools `F12` → `Network` requests, WireGrab intercepts live media traffic, filters out trackers/ads, and downloads videos, audio, images, documents, **HLS (`.m3u8`)** and **DASH (`.mpd`)** streams with original session headers (`Referer`, `User-Agent`, `Cookie`).
 
-- **Real-time Sniffing:** Embedded WebView2 (`ICoreWebView2_2`) on Windows & native Kotlin `shouldInterceptRequest` + JNI on Android.
-- **Pure Rust Core (`wiregrab-core`):** Smart media classification, deduplication, direct URL probing, and pure-Rust HLS downloader (auto `.mp4` remux with `ffmpeg` on desktop).
-- **Bilingual UI (TR / EN):** Starts in Turkish by default with a seamless one-click **TR / EN** language toggle.
+- **Real-time Sniffing:** Embedded WebView2 (`ICoreWebView2_2`) on Windows, native Kotlin `shouldInterceptRequest` + JNI + Android Share Intent, plus a **Chrome/Edge Extension Bridge** (`127.0.0.1:47621`).
+- **Pure Rust Core (`wiregrab-core`):** Parallel 6-worker HLS downloader with quality/audio selector & AES-128 decryption, DASH (`.mpd`) downloader, HTTP Range pause/resume, speed/ETA, queue concurrency, persistent download history, and desktop FFmpeg mux/audio-extraction.
+- **Bilingual UI (TR / EN):** Starts in Turkish by default with a seamless one-click **TR / EN** language toggle, sorting, min-size filter, batch download, modal media player, Copy as cURL, and optional clipboard monitor.
 - **Downloads:** Get the Portable EXE, NSIS Installer, or signed Android ARM64 APK from **[Releases](https://github.com/conquERROR76/WireGrab/releases)**.
 
 ---
@@ -88,13 +98,15 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 ```mermaid
 flowchart LR
     UI["Responsive UI (TR / EN)\nbykyo Theme (#0D0D0F • #FFDD00)"] <--> IPC["Tauri v2 IPC & Events"]
-    IPC <--> CORE["wiregrab-core (Saf Rust)\nSınıflandırıcı • Depo • HLS & HTTP İndirici"]
-    WIN["Windows WebView2 Sniffer\n(ICoreWebView2_2)"] --> CORE
-    AND["Android WebView Sniffer\n(shouldInterceptRequest + JNI)"] --> CORE
+    IPC <--> CORE["wiregrab-core (Saf Rust)\nSınıflandırıcı • Depo • Paralel HLS / DASH / HTTP"]
+    WIN["Windows WebView2 Sniffer\n+ Browser Picker"] --> CORE
+    AND["Android WebView Sniffer\n+ Share Intent (JNI)"] --> CORE
+    EXT["Chrome/Edge Extension\n(127.0.0.1:47621 Bridge)"] --> CORE
 ```
 
-- `crates/wiregrab-core`: PC ve Android arasında %100 paylaşılan saf Rust motoru (`models`, `classifier`, `hls`, `downloader`, `store`).
-- `src-tauri`: Tauri v2 uygulama kabuğu, Windows WebView2 COM yakalayıcısı, Android JNI köprüsü ve Kotlin `SnifferBrowserActivity`.
+- `crates/wiregrab-core`: PC ve Android arasında %100 paylaşılan saf Rust motoru (`models`, `classifier`, `hls`, `dash`, `downloader`, `store`).
+- `src-tauri`: Tauri v2 uygulama kabuğu, Windows WebView2 COM yakalayıcısı, localhost eklenti köprüsü (`bridge`), Android JNI köprüsü ve Kotlin `MainActivity` / `SnifferBrowserActivity`.
+- `browser-extension`: Chrome & Edge (Manifest V3) yerel köprü eklentisi.
 - `ui`: Masaüstü ve mobil ekranlara uyumlu, bykyo renklerinde çift dilli (TR / EN) arayüz.
 
 ---
@@ -110,7 +122,7 @@ flowchart LR
 ```powershell
 pnpm install
 pnpm exec tauri build --no-bundle        # Portable: target\release\wiregrab.exe
-pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.1.2_x64-setup.exe
+pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.2.0_x64-setup.exe
 ```
 
 ### Android (ARM64 APK)

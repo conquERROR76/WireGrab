@@ -14,18 +14,22 @@
           <img src="logo.png" alt="WireGrab" class="brand-logo" />
         </div>
         <div>
-          <h1>WireGrab <span class="brand-dot"></span></h1>
+          <h1>
+            WireGrab <span class="brand-dot"></span>
+            <span id="versionBadge" class="version-pill">v0.2.0</span>
+          </h1>
           <span id="platformBadge" class="subtitle" data-i18n="starting">Başlatılıyor...</span>
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="clipboardToggleBtn" class="btn btn-ghost btn-sm" data-i18n="clipboardOff" data-i18n-title="clipboardTitle" title="Panodaki medya linklerini otomatik izle">📋 Pano: Kapalı</button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langTrBtn" class="lang-btn active" data-lang="tr">TR</button>
           <button id="langEnBtn" class="lang-btn" data-lang="en">EN</button>
         </div>
         <button id="browserModeBtn" class="btn btn-secondary btn-sm" data-i18n="browserMode" data-i18n-title="browserModeTitle" title="Tarayıcıda videoya veya görsele tıklayarak listeye ekle">🎯 Tarayıcı Modu</button>
-        <button id="closeBrowserBtn" class="btn btn-ghost hidden" data-i18n="closeBrowser" data-i18n-title="closeBrowserTitle" title="Tarayıcı oturumunu kapat">Tarayıcıyı Kapat</button>
-        <button id="clearBtn" class="btn btn-ghost" data-i18n="clear" data-i18n-title="clearTitle" title="Yakalanan listeyi temizle">Temizle</button>
+        <button id="closeBrowserBtn" class="btn btn-ghost btn-sm hidden" data-i18n="closeBrowser" data-i18n-title="closeBrowserTitle" title="Tarayıcı oturumunu kapat">Tarayıcıyı Kapat</button>
+        <button id="clearBtn" class="btn btn-ghost btn-sm" data-i18n="clear" data-i18n-title="clearTitle" title="Yakalanan listeyi temizle">Temizle</button>
       </div>
     </header>
 
@@ -55,6 +59,7 @@
       <button class="tab" data-tab="downloads">
         <span data-i18n="tabDownloads">İndirmeler</span> <span id="downloadCount" class="badge">0</span>
       </button>
+      <span id="bridgeBadge" class="bridge-pill hidden" title="Chrome/Edge Extension Bridge">🔌 Bridge :47621</span>
     </nav>
 
     <main id="capturesView" class="panel">
@@ -67,7 +72,39 @@
           <button class="pill" data-cat="image" data-i18n="catImage">Görsel</button>
           <button class="pill" data-cat="document" data-i18n="catDocument">Belge</button>
         </div>
-        <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Dosya adı, URL veya MIME ara..." />
+        <div class="toolbar-controls">
+          <select id="sortSelect" class="select-input" aria-label="Sort">
+            <option value="newest" data-i18n="sortNewest">En Yeni</option>
+            <option value="size_desc" data-i18n="sortSizeDesc">Boyut (Büyük → Küçük)</option>
+            <option value="size_asc" data-i18n="sortSizeAsc">Boyut (Küçük → Büyük)</option>
+            <option value="name_asc" data-i18n="sortNameAsc">Ada Göre (A → Z)</option>
+          </select>
+          <select id="minSizeSelect" class="select-input" aria-label="Min size">
+            <option value="0" data-i18n="minSizeAll">Boyut: Tümü</option>
+            <option value="51200">&gt; 50 KB</option>
+            <option value="512000">&gt; 500 KB</option>
+            <option value="5242880">&gt; 5 MB</option>
+          </select>
+          <label class="toggle-chip" data-i18n-title="hideSegmentsTitle" title=".ts ve .m4s parça dosyalarını gizle">
+            <input id="hideSegmentsCheck" type="checkbox" checked />
+            <span data-i18n="hideSegments">Parçaları Gizle</span>
+          </label>
+          <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Dosya adı, URL veya MIME ara..." />
+        </div>
+      </div>
+
+      <div id="batchBar" class="batch-bar hidden">
+        <div class="batch-left">
+          <label class="batch-select-all">
+            <input id="selectAllCheck" type="checkbox" />
+            <span id="selectedCountText">0 seçili</span>
+          </label>
+        </div>
+        <div class="batch-actions">
+          <button id="muxSelectedBtn" class="btn btn-secondary btn-sm hidden" data-i18n="muxPair">🎬+🎵 Video + Ses Birleştir</button>
+          <button id="batchDownloadBtn" class="btn btn-primary btn-sm" data-i18n="downloadSelected">Seçilenleri İndir</button>
+          <button id="clearSelectionBtn" class="btn btn-ghost btn-sm" data-i18n="clearSelection">Seçimi Kaldır</button>
+        </div>
       </div>
 
       <div id="captureList" class="media-list"></div>
@@ -75,14 +112,20 @@
 
     <main id="downloadsView" class="panel hidden">
       <div class="download-dir-bar">
-        <span data-i18n="saveFolder">Kayıt klasörü:</span>
-        <code id="downloadDirText">—</code>
+        <div class="download-dir-info">
+          <span data-i18n="saveFolder">Kayıt klasörü:</span>
+          <code id="downloadDirText">—</code>
+        </div>
+        <div class="download-dir-actions">
+          <button id="changeDirBtn" class="btn btn-secondary btn-sm" data-i18n="changeFolder">Klasör Değiştir</button>
+          <button id="clearFinishedBtn" class="btn btn-ghost btn-sm" data-i18n="clearFinished">Bitenleri Temizle</button>
+        </div>
       </div>
       <div id="downloadList" class="media-list"></div>
     </main>
 
     <footer class="app-footer">
-      <span class="footer-brand">bykyo</span>
+      <span class="footer-brand">bykyo • WireGrab v0.2.0</span>
       <div class="footer-actions">
         <button id="bmcBtn" class="btn btn-bmc btn-sm" data-i18n-title="bmcTitle" title="Geliştiriciye kahve ısmarla">
           ☕ Buy Me a Coffee
@@ -94,9 +137,64 @@
     </footer>
   </div>
 
+  <!-- Hover Image Preview Popover -->
   <div id="hoverPreviewPopover" class="hover-preview-popover hidden" aria-hidden="true">
     <img id="hoverPreviewImg" alt="" />
     <div id="hoverPreviewCaption" class="hover-preview-caption"></div>
+  </div>
+
+  <!-- Download Options & HLS Quality Picker Modal -->
+  <div id="downloadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="dlModalTitle" data-i18n="dlOptionsTitle">İndirme Seçenekleri</h3>
+        <button id="dlModalCloseBtn" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="dlFilenameInput" data-i18n="filenameLabel">Dosya Adı</label>
+          <input id="dlFilenameInput" type="text" class="text-input" />
+        </div>
+
+        <div id="hlsOptionsWrap" class="hidden">
+          <div class="form-group">
+            <label for="hlsVariantSelect" data-i18n="qualityLabel">Akış Kalitesi (HLS)</label>
+            <select id="hlsVariantSelect" class="select-input select-full"></select>
+            <span id="hlsMetaHint" class="form-hint"></span>
+          </div>
+          <div id="hlsAudioWrap" class="form-group hidden">
+            <label for="hlsAudioSelect" data-i18n="audioTrackLabel">Ses Kanalı</label>
+            <select id="hlsAudioSelect" class="select-input select-full"></select>
+          </div>
+        </div>
+
+        <div id="extractAudioWrap" class="form-group">
+          <label class="toggle-row">
+            <input id="extractAudioCheck" type="checkbox" />
+            <span data-i18n="extractAudioLabel">Sadece Ses Çıkar (FFmpeg)</span>
+          </label>
+          <select id="audioFormatSelect" class="select-input hidden" style="margin-top:6px;">
+            <option value="mp3">MP3 (Evrensel)</option>
+            <option value="m4a">M4A (AAC 192 kbps)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="dlModalCancelBtn" class="btn btn-ghost btn-sm" data-i18n="cancel">İptal</button>
+        <button id="dlModalConfirmBtn" class="btn btn-primary btn-sm" data-i18n="startDownloadBtn">İndirmeyi Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media Player Modal -->
+  <div id="playerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-player">
+      <div class="modal-header">
+        <h3 id="playerModalTitle" class="truncate">Önizleme</h3>
+        <button id="playerModalCloseBtn" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="playerModalBody" class="player-body"></div>
+    </div>
   </div>
 
   <script src="app.js"></script>

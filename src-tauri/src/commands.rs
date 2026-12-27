@@ -1,9 +1,12 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
-use wiregrab_core::{CaptureFilter, CapturedMedia, DownloadTask, RawNetworkEvent};
+use wiregrab_core::{
+    CaptureFilter, CapturedMedia, DownloadOptions, DownloadTask, HlsInspectResult, RawNetworkEvent,
+};
 
 use crate::AppState;
 
@@ -11,10 +14,13 @@ use crate::AppState;
 #[serde(rename_all = "camelCase")]
 pub struct PlatformInfo {
     pub os: String,
+    pub version: String,
     pub is_mobile: bool,
     pub download_dir: String,
     pub sniffer_engine: String,
     pub preview_base_url: String,
+    pub bridge_port: u16,
+    pub ffmpeg_available: bool,
 }
 
 #[tauri::command]
@@ -34,12 +40,22 @@ pub async fn get_platform_info(state: State<'_, Arc<AppState>>) -> Result<Platfo
         "wgpreview://localhost".to_string()
     };
 
+    let download_dir = state
+        .download_dir
+        .read()
+        .await
+        .to_string_lossy()
+        .to_string();
+
     Ok(PlatformInfo {
         os,
+        version: env!("CARGO_PKG_VERSION").to_string(),
         is_mobile,
-        download_dir: state.download_dir.to_string_lossy().to_string(),
+        download_dir,
         sniffer_engine,
         preview_base_url,
+        bridge_port: crate::bridge::BRIDGE_PORT,
+        ffmpeg_available: state.ffmpeg_available,
     })
 }
 
@@ -180,10 +196,29 @@ pub async fn clear_captures(state: State<'_, Arc<AppState>>) -> Result<(), Strin
 }
 
 #[tauri::command]
+pub async fn inspect_hls_stream(
+    state: State<'_, Arc<AppState>>,
+    media_id: String,
+) -> Result<HlsInspectResult, String> {
+    let media = state
+        .store
+        .get_capture(&media_id)
+        .await
+        .ok_or_else(|| "Yakalanan medya bulunamadı".to_string())?;
+
+    state
+        .downloader
+        .inspect_hls(&media)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn start_download(
     app: AppHandle,
     state: State<'_, Arc<AppState>>,
     media_id: String,
+    options: Option<DownloadOptions>,
 ) -> Result<String, String> {
     let media = state
         .store
@@ -193,19 +228,259 @@ pub async fn start_download(
 
     let downloader = state.downloader.clone();
     let store = state.store.clone();
-    let output_dir = state.download_dir.clone();
+    let output_dir = state.download_dir.read().await.clone();
     let app_handle = app.clone();
+    let opts = options.unwrap_or_default();
 
     tauri::async_runtime::spawn(async move {
         let cb: wiregrab_core::ProgressCallback = Arc::new(move |task: DownloadTask| {
             let _ = app_handle.emit("download-progress", &task);
         });
         let _ = downloader
-            .download_media(media, output_dir, store, Some(cb))
+            .download_media_with_options(media, output_dir, store, opts, Some(cb))
             .await;
     });
 
     Ok("İndirme başlatıldı".to_string())
+}
+
+#[tauri::command]
+pub async fn start_batch_download(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    media_ids: Vec<String>,
+) -> Result<usize, String> {
+    let output_dir = state.download_dir.read().await.clone();
+    let mut started = 0usize;
+
+    for media_id in media_ids {
+        if let Some(media) = state.store.get_capture(&media_id).await {
+            let downloader = state.downloader.clone();
+            let store = state.store.clone();
+            let out = output_dir.clone();
+            let app_handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                let cb: wiregrab_core::ProgressCallback = Arc::new(move |task: DownloadTask| {
+                    let _ = app_handle.emit("download-progress", &task);
+                });
+                let _ = downloader
+                    .download_media_with_options(
+                        media,
+                        out,
+                        store,
+                        DownloadOptions::default(),
+                        Some(cb),
+                    )
+                    .await;
+            });
+            started += 1;
+        }
+    }
+
+    Ok(started)
+}
+
+#[tauri::command]
+pub async fn cancel_download(
+    state: State<'_, Arc<AppState>>,
+    task_id: String,
+) -> Result<bool, String> {
+    Ok(state.downloader.cancel_download(&task_id).await)
+}
+
+#[tauri::command]
+pub async fn pause_download(
+    state: State<'_, Arc<AppState>>,
+    task_id: String,
+) -> Result<bool, String> {
+    Ok(state.downloader.pause_download(&task_id).await)
+}
+
+#[tauri::command]
+pub async fn resume_or_retry_download(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    task_id: String,
+) -> Result<String, String> {
+    let task = state
+        .store
+        .get_download(&task_id)
+        .await
+        .ok_or_else(|| "İndirme görevi bulunamadı".to_string())?;
+
+    let downloader = state.downloader.clone();
+    let store = state.store.clone();
+    let app_handle = app.clone();
+
+    tauri::async_runtime::spawn(async move {
+        let cb: wiregrab_core::ProgressCallback = Arc::new(move |t: DownloadTask| {
+            let _ = app_handle.emit("download-progress", &t);
+        });
+        let _ = downloader
+            .resume_or_retry_download(task, store, Some(cb))
+            .await;
+    });
+
+    Ok("İndirme devam ettiriliyor".to_string())
+}
+
+#[tauri::command]
+pub async fn remove_download(
+    state: State<'_, Arc<AppState>>,
+    task_id: String,
+) -> Result<(), String> {
+    let _ = state.downloader.cancel_download(&task_id).await;
+    state.store.remove_download(&task_id).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn clear_finished_downloads(state: State<'_, Arc<AppState>>) -> Result<(), String> {
+    state.store.clear_finished_downloads().await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn mux_media_pair(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    video_media_id: String,
+    audio_media_id: String,
+    custom_filename: Option<String>,
+) -> Result<String, String> {
+    #[cfg(not(target_os = "android"))]
+    {
+        let video = state
+            .store
+            .get_capture(&video_media_id)
+            .await
+            .ok_or_else(|| "Video medyası bulunamadı".to_string())?;
+        let audio = state
+            .store
+            .get_capture(&audio_media_id)
+            .await
+            .ok_or_else(|| "Ses medyası bulunamadı".to_string())?;
+
+        let downloader = state.downloader.clone();
+        let store = state.store.clone();
+        let output_dir = state.download_dir.read().await.clone();
+        let app_handle = app.clone();
+
+        tauri::async_runtime::spawn(async move {
+            let cb: wiregrab_core::ProgressCallback = Arc::new(move |t: DownloadTask| {
+                let _ = app_handle.emit("download-progress", &t);
+            });
+            let _ = downloader
+                .mux_video_audio_media(video, audio, output_dir, custom_filename, store, Some(cb))
+                .await;
+        });
+
+        return Ok("Video + Ses birleştirme başlatıldı".to_string());
+    }
+
+    #[cfg(target_os = "android")]
+    {
+        let _ = (&app, &state, video_media_id, audio_media_id, custom_filename);
+        Err("FFmpeg birleştirme yalnızca masaüstü sürümde desteklenir.".into())
+    }
+}
+
+#[tauri::command]
+pub async fn set_download_dir(
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> Result<String, String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err("Geçerli bir klasör yolu girin.".into());
+    }
+    let pb = PathBuf::from(trimmed);
+    tokio::fs::create_dir_all(&pb)
+        .await
+        .map_err(|e| format!("Klasör oluşturulamadı: {e}"))?;
+
+    *state.download_dir.write().await = pb.clone();
+    state.save_settings().await;
+    Ok(pb.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub async fn choose_download_dir(state: State<'_, Arc<AppState>>) -> Result<Option<String>, String> {
+    #[cfg(windows)]
+    {
+        let current = state.download_dir.read().await.to_string_lossy().to_string();
+        let selected = tokio::task::spawn_blocking(move || {
+            let script = format!(
+                "Add-Type -AssemblyName System.Windows.Forms; \
+                 $dlg = New-Object System.Windows.Forms.FolderBrowserDialog; \
+                 $dlg.Description = 'WireGrab'; \
+                 $dlg.SelectedPath = '{}'; \
+                 if ($dlg.ShowDialog() -eq 'OK') {{ Write-Output $dlg.SelectedPath }}",
+                current.replace('\'', "''")
+            );
+            let output = std::process::Command::new("powershell")
+                .args(["-NoProfile", "-STA", "-Command", &script])
+                .output()
+                .ok()?;
+            let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if text.is_empty() {
+                None
+            } else {
+                Some(text)
+            }
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+
+        if let Some(dir) = selected {
+            let pb = PathBuf::from(&dir);
+            let _ = tokio::fs::create_dir_all(&pb).await;
+            *state.download_dir.write().await = pb;
+            state.save_settings().await;
+            return Ok(Some(dir));
+        }
+        return Ok(None);
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = state;
+        Ok(None)
+    }
+}
+
+#[tauri::command]
+pub async fn reveal_in_folder(path: String) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        std::process::Command::new("explorer")
+            .arg(format!("/select,{}", path))
+            .spawn()
+            .map_err(|e| format!("Klasör açılamadı: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Ok(())
+    }
+}
+
+#[tauri::command]
+pub async fn open_file(path: String) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", &path])
+            .spawn()
+            .map_err(|e| format!("Dosya açılamadı: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Ok(())
+    }
 }
 
 #[tauri::command]

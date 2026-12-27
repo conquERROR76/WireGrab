@@ -1,6 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.wiregrab" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+    <style name="Theme.wiregrab" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bykyo_bg</item>
+        <item name="android:statusBarColor">@color/bykyo_bg</item>
+        <item name="android:navigationBarColor">@color/bykyo_bg</item>
+        <item name="colorPrimary">@color/bykyo_yellow</item>
+        <item name="colorOnPrimary">@color/bykyo_bg</item>
     </style>
 </resources>

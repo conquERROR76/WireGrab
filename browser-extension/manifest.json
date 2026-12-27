@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "WireGrab Bridge",
+  "version": "0.2.0",
+  "description": "Send live media requests from Chrome/Edge directly to the WireGrab desktop app.",
+  "permissions": ["webRequest", "activeTab", "storage"],
+  "host_permissions": ["<all_urls>", "http://127.0.0.1:47621/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WireGrab Bridge"
+  }
+}
