@@ -7,7 +7,7 @@
 **Ağ Trafiği (DevTools Network) Tabanlı Medya Yakalayıcı & İndirici — Windows PC & Android**<br />
 *Network Media Sniffer & Downloader — Windows PC & Android*
 
-[![Release](https://img.shields.io/badge/Release-v0.1.0-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
+[![Release](https://img.shields.io/badge/Release-v0.1.1-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
 [![bykyo](https://img.shields.io/badge/bykyo-Brand%20Theme-18181d?style=for-the-badge&labelColor=0d0d0f)](https://buymeacoffee.com/bykyo)
 [![Language](https://img.shields.io/badge/Language-TR%20%7C%20EN-ffdd00?style=for-the-badge&labelColor=0d0d0f)](#-english-summary)
 [![License](https://img.shields.io/badge/License-MIT-18181d?style=for-the-badge&labelColor=0d0d0f)](LICENSE)
@@ -67,7 +67,7 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 | Platform | Dosya | Açıklama |
 | :--- | :--- | :--- |
 | **Windows (x64) — Taşınabilir** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmez, çift tıklayıp doğrudan çalıştırabilirsiniz. |
-| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.1.0-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
+| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.1.1-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
 | **Android (ARM64 APK)** | `WireGrab-Android-arm64.apk` | Gerçek telefonlar (`arm64-v8a`) için imzalı Android APK. |
 
 ---
@@ -110,7 +110,7 @@ flowchart LR
 ```powershell
 pnpm install
 pnpm exec tauri build --no-bundle        # Portable: target\release\wiregrab.exe
-pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.1.0_x64-setup.exe
+pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.1.1_x64-setup.exe
 ```
 
 ### Android (ARM64 APK)

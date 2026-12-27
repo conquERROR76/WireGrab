@@ -362,7 +362,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -373,6 +373,142 @@ body {
 
 .media-card:hover {
   border-color: #3D3D48;
+}
+
+.media-thumb {
+  position: relative;
+  width: 120px;
+  height: 74px;
+  flex: 0 0 120px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.media-thumb.is-scrubbing,
+.media-thumb.is-playing,
+.media-thumb:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 221, 0, 0.25);
+}
+
+.media-thumb-video {
+  cursor: ew-resize;
+}
+
+.media-thumb-gif {
+  cursor: pointer;
+}
+
+.thumb-img,
+.thumb-video,
+.thumb-gif-canvas,
+.thumb-gif-anim {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-gif-anim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.media-thumb-gif.is-playing .thumb-gif-anim {
+  opacity: 1;
+}
+
+.media-thumb-gif.is-playing .thumb-gif-canvas {
+  opacity: 0;
+}
+
+.thumb-fallback {
+  font-size: 22px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(13, 13, 15, 0.82);
+  color: var(--accent);
+  border: 1px solid rgba(255, 221, 0, 0.35);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.thumb-scrub-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(13, 13, 15, 0.72);
+  pointer-events: none;
+}
+
+.thumb-scrub-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.04s linear;
+}
+
+.hover-preview-popover {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.65);
+  max-width: 340px;
+  max-height: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hover-preview-popover img {
+  max-width: 324px;
+  max-height: 244px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--bg);
+  display: block;
+}
+
+.hover-preview-caption {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 324px;
 }
 
 .media-info {
@@ -555,5 +691,10 @@ body {
   .media-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+  .media-thumb {
+    width: 92px;
+    height: 60px;
+    flex: 0 0 92px;
   }
 }

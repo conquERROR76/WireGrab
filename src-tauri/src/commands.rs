@@ -14,6 +14,7 @@ pub struct PlatformInfo {
     pub is_mobile: bool,
     pub download_dir: String,
     pub sniffer_engine: String,
+    pub preview_base_url: String,
 }
 
 #[tauri::command]
@@ -27,12 +28,18 @@ pub async fn get_platform_info(state: State<'_, Arc<AppState>>) -> Result<Platfo
     } else {
         "Direct Probe / WebView".to_string()
     };
+    let preview_base_url = if cfg!(any(windows, target_os = "android")) {
+        "http://wgpreview.localhost".to_string()
+    } else {
+        "wgpreview://localhost".to_string()
+    };
 
     Ok(PlatformInfo {
         os,
         is_mobile,
         download_dir: state.download_dir.to_string_lossy().to_string(),
         sniffer_engine,
+        preview_base_url,
     })
 }
 
@@ -121,6 +128,7 @@ pub async fn list_captures(
 #[tauri::command]
 pub async fn clear_captures(state: State<'_, Arc<AppState>>) -> Result<(), String> {
     state.store.clear_captures().await;
+    state.preview_cache.clear().await;
     Ok(())
 }
 

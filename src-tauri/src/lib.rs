@@ -1,4 +1,5 @@
 mod commands;
+mod preview;
 #[cfg(target_os = "android")]
 mod sniffer_android;
 #[cfg(windows)]
@@ -6,14 +7,17 @@ mod sniffer_win;
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
 use tokio::sync::mpsc;
 use wiregrab_core::{CaptureStore, Downloader, RawNetworkEvent};
+
+use crate::preview::PreviewCache;
 
 /// Shared application state accessible from all Tauri commands and sniffers.
 pub struct AppState {
     pub store: CaptureStore,
     pub downloader: Downloader,
+    pub preview_cache: Arc<PreviewCache>,
     pub event_tx: mpsc::UnboundedSender<RawNetworkEvent>,
     pub download_dir: PathBuf,
 }
@@ -22,18 +26,45 @@ pub struct AppState {
 pub fn run() {
     let store = CaptureStore::new();
     let downloader = Downloader::new();
+    let preview_cache = Arc::new(PreviewCache::new());
     let (event_tx, mut event_rx) = mpsc::unbounded_channel::<RawNetworkEvent>();
 
     let store_for_loop = store.clone();
+    let store_for_proto = store.clone();
+    let cache_for_proto = preview_cache.clone();
+    let cache_for_window = preview_cache.clone();
+    let cache_for_exit = preview_cache.clone();
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
+        .register_asynchronous_uri_scheme_protocol("wgpreview", move |_ctx, request, responder| {
+            let store = store_for_proto.clone();
+            let cache = cache_for_proto.clone();
+            tauri::async_runtime::spawn(async move {
+                let response = preview::handle_preview_request(store, cache, request).await;
+                responder.respond(response);
+            });
+        })
+        .on_window_event(move |window, event| {
+            if window.label() == "main" {
+                if let WindowEvent::Destroyed = event {
+                    cache_for_window.cleanup_on_exit();
+                }
+            }
+        })
         .setup(move |app| {
             let download_dir = resolve_download_dir(app.handle());
             let _ = std::fs::create_dir_all(&download_dir);
 
+            let preview_base = app
+                .path()
+                .cache_dir()
+                .unwrap_or_else(|_| std::env::temp_dir());
+            preview_cache.init_dir(preview_base);
+
             app.manage(Arc::new(AppState {
                 store: store.clone(),
                 downloader: downloader.clone(),
+                preview_cache: preview_cache.clone(),
                 event_tx: event_tx.clone(),
                 download_dir,
             }));
@@ -64,8 +95,14 @@ pub fn run() {
             commands::get_platform_info,
             commands::open_external_url,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running WireGrab");
+        .build(tauri::generate_context!())
+        .expect("error while building WireGrab");
+
+    app.run(move |_app_handle, event| {
+        if let RunEvent::Exit = event {
+            cache_for_exit.cleanup_on_exit();
+        }
+    });
 }
 
 fn resolve_download_dir(app: &AppHandle) -> PathBuf {

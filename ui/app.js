@@ -120,7 +120,10 @@ const state = {
   searchQuery: "",
   activeTab: "captures",
   platformReady: false,
+  previewBaseUrl: "",
 };
+
+const cardNodeCache = new Map();
 
 const els = {
   platformBadge: document.getElementById("platformBadge"),
@@ -141,6 +144,9 @@ const els = {
   searchInput: document.getElementById("searchInput"),
   langTrBtn: document.getElementById("langTrBtn"),
   langEnBtn: document.getElementById("langEnBtn"),
+  hoverPreviewPopover: document.getElementById("hoverPreviewPopover"),
+  hoverPreviewImg: document.getElementById("hoverPreviewImg"),
+  hoverPreviewCaption: document.getElementById("hoverPreviewCaption"),
 };
 
 function t(key, ...args) {
@@ -199,6 +205,7 @@ function applyLanguage(lang) {
     els.platformBadge.textContent = t("previewMode");
   }
 
+  cardNodeCache.clear();
   renderCaptures();
   renderDownloads();
 }
@@ -232,7 +239,289 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function getPreviewUrl(item) {
+  if (state.previewBaseUrl) {
+    return `${state.previewBaseUrl}/${encodeURIComponent(item.id)}`;
+  }
+  return item.url;
+}
+
+function isGifItem(item) {
+  const mime = (item.mimeType || "").toLowerCase();
+  const ext = (item.extension || "").toLowerCase();
+  const name = (item.filename || "").toLowerCase();
+  return mime === "image/gif" || ext === "gif" || name.endsWith(".gif");
+}
+
+function formatDuration(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const total = Math.floor(sec);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+function showHoverPopover(anchorEl, imgSrc, caption) {
+  const pop = els.hoverPreviewPopover;
+  if (!pop || !els.hoverPreviewImg) return;
+  if (els.hoverPreviewImg.src !== imgSrc) {
+    els.hoverPreviewImg.src = imgSrc;
+  }
+  if (els.hoverPreviewCaption) {
+    els.hoverPreviewCaption.textContent = caption || "";
+  }
+  pop.classList.remove("hidden");
+
+  const rect = anchorEl.getBoundingClientRect();
+  const popWidth = 340;
+  const popHeight = 280;
+  let left = rect.right + 12;
+  if (left + popWidth > window.innerWidth - 12) {
+    left = Math.max(12, rect.left - popWidth - 12);
+  }
+  let top = rect.top - 20;
+  if (top + popHeight > window.innerHeight - 12) {
+    top = Math.max(12, window.innerHeight - popHeight - 12);
+  }
+  if (top < 12) top = 12;
+
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function hideHoverPopover() {
+  els.hoverPreviewPopover?.classList.add("hidden");
+}
+
+function createThumbElement(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "media-thumb";
+
+  if (item.category === "image" && isGifItem(item)) {
+    const previewUrl = getPreviewUrl(item);
+    wrap.classList.add("media-thumb-gif");
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "thumb-gif-canvas";
+    canvas.width = 120;
+    canvas.height = 74;
+
+    const animImg = document.createElement("img");
+    animImg.className = "thumb-gif-anim";
+    animImg.alt = "";
+    animImg.loading = "lazy";
+
+    const badge = document.createElement("span");
+    badge.className = "thumb-badge";
+    badge.textContent = "GIF";
+
+    wrap.append(canvas, animImg, badge);
+
+    // Capture first frame onto canvas so GIF stays paused until hovered
+    const loader = new Image();
+    loader.crossOrigin = "anonymous";
+    loader.onload = () => {
+      try {
+        const ctx = canvas.getContext("2d");
+        if (ctx && loader.naturalWidth > 0 && loader.naturalHeight > 0) {
+          const scale = Math.max(canvas.width / loader.naturalWidth, canvas.height / loader.naturalHeight);
+          const dw = loader.naturalWidth * scale;
+          const dh = loader.naturalHeight * scale;
+          const dx = (canvas.width - dw) / 2;
+          const dy = (canvas.height - dh) / 2;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(loader, dx, dy, dw, dh);
+        }
+      } catch (_) {
+        // Fallback if canvas is tainted
+        animImg.src = previewUrl;
+        wrap.classList.add("is-playing");
+      }
+    };
+    loader.onerror = () => {
+      wrap.innerHTML = `<div class="thumb-fallback">🎞️</div>`;
+    };
+    loader.src = previewUrl;
+
+    wrap.addEventListener("mouseenter", () => {
+      animImg.src = previewUrl;
+      wrap.classList.add("is-playing");
+      showHoverPopover(wrap, previewUrl, item.filename);
+    });
+    wrap.addEventListener("mouseleave", () => {
+      wrap.classList.remove("is-playing");
+      hideHoverPopover();
+    });
+    wrap.addEventListener("click", () => {
+      const playing = wrap.classList.toggle("is-playing");
+      if (playing) {
+        animImg.src = previewUrl;
+      }
+    });
+
+    return wrap;
+  }
+
+  if (item.category === "image") {
+    const previewUrl = getPreviewUrl(item);
+    const img = document.createElement("img");
+    img.className = "thumb-img";
+    img.src = previewUrl;
+    img.loading = "lazy";
+    img.alt = "";
+    img.onerror = () => {
+      wrap.innerHTML = `<div class="thumb-fallback">🖼️</div>`;
+    };
+    wrap.appendChild(img);
+
+    wrap.addEventListener("mouseenter", () => {
+      if (img.complete && img.naturalWidth > 0) {
+        showHoverPopover(wrap, previewUrl, item.filename);
+      }
+    });
+    wrap.addEventListener("mouseleave", hideHoverPopover);
+    return wrap;
+  }
+
+  if (item.category === "video") {
+    const previewUrl = getPreviewUrl(item);
+    wrap.classList.add("media-thumb-video");
+
+    const video = document.createElement("video");
+    video.className = "thumb-video";
+    video.src = previewUrl;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    const badge = document.createElement("span");
+    badge.className = "thumb-badge thumb-time";
+    badge.textContent = "VIDEO";
+
+    const track = document.createElement("div");
+    track.className = "thumb-scrub-track";
+    const bar = document.createElement("div");
+    bar.className = "thumb-scrub-bar";
+    track.appendChild(bar);
+
+    wrap.append(video, badge, track);
+
+    let totalDuration = 0;
+    let pendingTime = null;
+    let rafId = 0;
+
+    video.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        totalDuration = video.duration;
+        badge.textContent = formatDuration(totalDuration);
+        try {
+          video.currentTime = Math.min(0.1, totalDuration * 0.05);
+        } catch (_) {}
+      }
+    });
+
+    video.addEventListener("error", () => {
+      wrap.classList.remove("media-thumb-video");
+      wrap.innerHTML = `<div class="thumb-fallback">🎬</div>`;
+    });
+
+    const scrubAtClientX = (clientX) => {
+      if (!totalDuration || !Number.isFinite(video.duration)) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const target = ratio * totalDuration;
+
+      wrap.classList.add("is-scrubbing");
+      bar.style.width = `${(ratio * 100).toFixed(1)}%`;
+      badge.textContent = `${formatDuration(target)} / ${formatDuration(totalDuration)}`;
+
+      pendingTime = target;
+      if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (pendingTime != null && !video.seeking) {
+            try {
+              video.currentTime = pendingTime;
+            } catch (_) {}
+          }
+        });
+      }
+    };
+
+    wrap.addEventListener("mousemove", (e) => scrubAtClientX(e.clientX));
+    wrap.addEventListener("mouseleave", () => {
+      wrap.classList.remove("is-scrubbing");
+      if (totalDuration > 0) {
+        badge.textContent = formatDuration(totalDuration);
+      }
+    });
+    wrap.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches && e.touches[0]) {
+          scrubAtClientX(e.touches[0].clientX);
+        }
+      },
+      { passive: true }
+    );
+    wrap.addEventListener("touchend", () => {
+      wrap.classList.remove("is-scrubbing");
+      if (totalDuration > 0) {
+        badge.textContent = formatDuration(totalDuration);
+      }
+    });
+
+    return wrap;
+  }
+
+  const icons = {
+    stream: "📡",
+    audio: "🎵",
+    document: "📄",
+    other: "📦",
+  };
+  wrap.innerHTML = `<div class="thumb-fallback">${icons[item.category] || "📦"}</div>`;
+  return wrap;
+}
+
+function createCaptureCardElement(item) {
+  const card = document.createElement("div");
+  card.className = "media-card";
+  card.dataset.mediaId = item.id;
+
+  const thumb = createThumbElement(item);
+
+  const info = document.createElement("div");
+  info.className = "media-info";
+  info.innerHTML = `
+    <div class="media-title-row">
+      <span class="cat-tag cat-${escapeHtml(item.category)}">${escapeHtml(categoryLabel(item.category))}</span>
+      <span class="media-name">${escapeHtml(item.filename)}</span>
+    </div>
+    <div class="media-url" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
+    <div class="media-meta">
+      <span>${escapeHtml(item.mimeType)}</span>
+      <span>${formatBytes(item.sizeBytes)}</span>
+      ${item.statusCode ? `<span>HTTP ${item.statusCode}</span>` : ""}
+    </div>
+  `;
+
+  const actions = document.createElement("div");
+  actions.className = "media-actions";
+  actions.innerHTML = `
+    <button class="btn btn-ghost btn-sm" data-copy="${escapeHtml(item.url)}">${escapeHtml(t("copyUrl"))}</button>
+    <button class="btn btn-primary btn-sm" data-download="${escapeHtml(item.id)}">${escapeHtml(t("download"))}</button>
+  `;
+
+  card.append(thumb, info, actions);
+  return card;
+}
+
 function renderCaptures() {
+  hideHoverPopover();
   const q = state.searchQuery.toLowerCase();
   const filtered = state.captures.filter((item) => {
     if (state.activeCategory && item.category !== state.activeCategory) return false;
@@ -258,29 +547,16 @@ function renderCaptures() {
     return;
   }
 
-  els.captureList.innerHTML = filtered
-    .map(
-      (item) => `
-      <div class="media-card">
-        <div class="media-info">
-          <div class="media-title-row">
-            <span class="cat-tag cat-${escapeHtml(item.category)}">${escapeHtml(categoryLabel(item.category))}</span>
-            <span class="media-name">${escapeHtml(item.filename)}</span>
-          </div>
-          <div class="media-url" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
-          <div class="media-meta">
-            <span>${escapeHtml(item.mimeType)}</span>
-            <span>${formatBytes(item.sizeBytes)}</span>
-            ${item.statusCode ? `<span>HTTP ${item.statusCode}</span>` : ""}
-          </div>
-        </div>
-        <div class="media-actions">
-          <button class="btn btn-ghost btn-sm" data-copy="${escapeHtml(item.url)}">${escapeHtml(t("copyUrl"))}</button>
-          <button class="btn btn-primary btn-sm" data-download="${escapeHtml(item.id)}">${escapeHtml(t("download"))}</button>
-        </div>
-      </div>`
-    )
-    .join("");
+  const fragment = document.createDocumentFragment();
+  for (const item of filtered) {
+    let card = cardNodeCache.get(item.id);
+    if (!card) {
+      card = createCaptureCardElement(item);
+      cardNodeCache.set(item.id, card);
+    }
+    fragment.appendChild(card);
+  }
+  els.captureList.replaceChildren(fragment);
 }
 
 function renderDownloads() {
@@ -345,6 +621,7 @@ async function init() {
   try {
     const info = await invoke("get_platform_info");
     state.platformReady = true;
+    state.previewBaseUrl = info.previewBaseUrl || "";
     els.platformBadge.textContent = `${info.os.toUpperCase()} • ${info.snifferEngine}`;
     els.downloadDirText.textContent = info.downloadDir;
   } catch (e) {
@@ -424,6 +701,7 @@ els.closeBrowserBtn.addEventListener("click", async () => {
 els.clearBtn.addEventListener("click", async () => {
   await invoke("clear_captures");
   state.captures = [];
+  cardNodeCache.clear();
   renderCaptures();
   showToast(t("toastCleared"));
 });
