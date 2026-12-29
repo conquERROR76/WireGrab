@@ -3,6 +3,8 @@
         <item name="android:windowBackground">@color/bykyo_bg</item>
         <item name="android:statusBarColor">@color/bykyo_bg</item>
         <item name="android:navigationBarColor">@color/bykyo_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
         <item name="colorPrimary">@color/bykyo_yellow</item>
         <item name="colorOnPrimary">@color/bykyo_bg</item>
     </style>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer network arc (270 deg) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38.02,74.18 A22.60,22.60 0 1,1 69.98,74.18"
+        android:strokeWidth="2.70"
+        android:strokeColor="#F5F5F7"
+        android:strokeLineCap="butt" />
+    <!-- Inner network arc (270 deg) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43.75,68.45 A14.50,14.50 0 1,1 64.25,68.45"
+        android:strokeWidth="2.70"
+        android:strokeColor="#F5F5F7"
+        android:strokeLineCap="butt" />
+    <!-- Signal nodes on outer arc -->
+    <path
+        android:fillColor="#F5F5F7"
+        android:pathData="M50.50,35.60 a3.50,3.50 0 1,0 7.00,0 a3.50,3.50 0 1,0 -7.00,0 Z" />
+    <path
+        android:fillColor="#F5F5F7"
+        android:pathData="M31.33,46.22 a3.50,3.50 0 1,0 7.00,0 a3.50,3.50 0 1,0 -7.00,0 Z" />
+    <path
+        android:fillColor="#F5F5F7"
+        android:pathData="M69.67,46.22 a3.50,3.50 0 1,0 7.00,0 a3.50,3.50 0 1,0 -7.00,0 Z" />
+    <!-- Yellow downward grab arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54.00,50.20 L54.00,64.80"
+        android:strokeWidth="2.70"
+        android:strokeColor="#FFDD00"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M47.10,59.10 L54.00,66.00 L60.90,59.10"
+        android:strokeWidth="2.70"
+        android:strokeColor="#FFDD00"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="miter" />
+</vector>

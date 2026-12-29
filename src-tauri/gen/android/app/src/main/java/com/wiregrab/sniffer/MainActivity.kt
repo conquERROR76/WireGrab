@@ -1,19 +1,35 @@
 package com.wiregrab.sniffer
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  companion object {
+    private val BYKYO_BG = Color.parseColor("#0D0D0F")
+  }
+
   private var mainWebView: WebView? = null
   private var pendingSharedUrl: String? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(BYKYO_BG),
+      navigationBarStyle = SystemBarStyle.dark(BYKYO_BG)
+    )
     super.onCreate(savedInstanceState)
+    configureSystemBars()
+    applySystemBarInsets()
     extractSharedUrl(intent)?.let { pendingSharedUrl = it }
   }
 
@@ -29,7 +45,34 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     mainWebView = webView
+    webView.setBackgroundColor(BYKYO_BG)
     webView.addJavascriptInterface(AndroidBridge(), "WireGrabAndroid")
+    applySystemBarInsets()
+  }
+
+  private fun configureSystemBars() {
+    window.decorView.setBackgroundColor(BYKYO_BG)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      window.isNavigationBarContrastEnforced = false
+    }
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = false
+    controller.isAppearanceLightNavigationBars = false
+  }
+
+  private fun applySystemBarInsets() {
+    val contentView = findViewById<View>(android.R.id.content) ?: return
+    contentView.setBackgroundColor(BYKYO_BG)
+    ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, windowInsets ->
+      val bars = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+      val bottomInset = maxOf(bars.bottom, ime.bottom)
+      view.setPadding(bars.left, bars.top, bars.right, bottomInset)
+      WindowInsetsCompat.CONSUMED
+    }
+    ViewCompat.requestApplyInsets(contentView)
   }
 
   private fun extractSharedUrl(intent: Intent?): String? {

@@ -3,6 +3,7 @@ package com.wiregrab.sniffer
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.webkit.CookieManager
@@ -17,10 +18,20 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 
 class SnifferBrowserActivity : AppCompatActivity() {
+  companion object {
+    private val BYKYO_BG = Color.parseColor("#0D0D0F")
+    private val BYKYO_SURFACE = Color.parseColor("#151519")
+  }
+
   private lateinit var webView: WebView
   private lateinit var pickerBtn: Button
   @Volatile
@@ -28,9 +39,24 @@ class SnifferBrowserActivity : AppCompatActivity() {
   private var pickerActive: Boolean = false
   private var isEn: Boolean = false
 
+  private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(BYKYO_SURFACE),
+      navigationBarStyle = SystemBarStyle.dark(BYKYO_BG)
+    )
     super.onCreate(savedInstanceState)
+
+    window.decorView.setBackgroundColor(BYKYO_BG)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      window.isNavigationBarContrastEnforced = false
+    }
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      isAppearanceLightStatusBars = false
+      isAppearanceLightNavigationBars = false
+    }
 
     val startUrl = intent.getStringExtra("url") ?: "https://www.google.com"
     val lang = intent.getStringExtra("lang") ?: "tr"
@@ -40,14 +66,14 @@ class SnifferBrowserActivity : AppCompatActivity() {
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      setBackgroundColor(Color.parseColor("#0D0D0F"))
+      setBackgroundColor(BYKYO_BG)
     }
 
     val topBar = LinearLayout(this).apply {
       orientation = LinearLayout.HORIZONTAL
       gravity = Gravity.CENTER_VERTICAL
-      setPadding(24, 36, 24, 20)
-      setBackgroundColor(Color.parseColor("#151519"))
+      setPadding(dp(12), dp(10), dp(12), dp(10))
+      setBackgroundColor(BYKYO_SURFACE)
     }
 
     val titleText = TextView(this).apply {
@@ -152,6 +178,18 @@ class SnifferBrowserActivity : AppCompatActivity() {
     root.addView(topBar)
     root.addView(webView)
     setContentView(root)
+
+    ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+      val bars = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+      val bottomInset = maxOf(bars.bottom, ime.bottom)
+      topBar.setPadding(dp(12), dp(10) + bars.top, dp(12), dp(10))
+      view.setPadding(bars.left, 0, bars.right, bottomInset)
+      WindowInsetsCompat.CONSUMED
+    }
+    ViewCompat.requestApplyInsets(root)
 
     webView.loadUrl(startUrl)
   }
