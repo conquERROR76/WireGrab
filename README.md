@@ -174,3 +174,9 @@ cargo test -p wiregrab-core
 ## 📄 Lisans
 
 Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+
+---
+
+## Marka ve Logo Hakları
+
+Bu projenin kaynak kodu `MIT` lisansı kapsamındadır; ancak **`WireGrab`** ve **`bykyo.`** marka adları, logoları, resmi uygulama ikonları ve banner görselleri bu açık kaynak lisansının **dışındadır** (tüm hakları saklıdır — bykyo.). Ayrıntılar için [BRAND_NOTICE.md](BRAND_NOTICE.md) ve [TRADEMARKS.md](TRADEMARKS.md) dosyalarına bakın.
