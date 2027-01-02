@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WireGrab Bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Firefox, Zen Browser, LibreWolf, Floorp ve Waterfox'tan canlı medya isteklerini WireGrab'e aktarır.",
   "browser_specific_settings": {
     "gecko": {

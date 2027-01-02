@@ -7,7 +7,7 @@
 **Ağ Trafiği (DevTools Network) Tabanlı Medya Yakalayıcı & İndirici — Windows PC & Android**<br />
 *Network Media Sniffer & Downloader — Windows PC & Android*
 
-[![Release](https://img.shields.io/badge/Release-v0.2.0-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
+[![Release](https://img.shields.io/badge/Release-v0.2.1-ffdd00?style=for-the-badge&labelColor=0d0d0f)](https://github.com/conquERROR76/WireGrab/releases)
 [![bykyo](https://img.shields.io/badge/bykyo-Brand%20Theme-18181d?style=for-the-badge&labelColor=0d0d0f)](https://buymeacoffee.com/bykyo)
 [![Language](https://img.shields.io/badge/Language-TR%20%7C%20EN-ffdd00?style=for-the-badge&labelColor=0d0d0f)](#-english-summary)
 [![License](https://img.shields.io/badge/License-MIT-18181d?style=for-the-badge&labelColor=0d0d0f)](LICENSE)
@@ -33,7 +33,7 @@
 - **Çift Dil (TR / EN):** Varsayılan **Türkçe** açılır; üst çubuktaki **TR / EN** anahtarıyla anında eksiksiz İngilizceye geçer.
 
 <div align="center">
-  <img src="docs/images/showcase.jpg" alt="WireGrab v0.2.0 Gerçek Uygulama İçi Görünümü (Masaüstü & Mobil)" width="96%" />
+  <img src="docs/images/showcase.jpg" alt="WireGrab v0.2.1 Gerçek Uygulama İçi Görünümü (Masaüstü & Mobil)" width="96%" />
 </div>
 
 ---
@@ -76,9 +76,9 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 | Platform | Dosya | Açıklama |
 | :--- | :--- | :--- |
 | **Windows (x64) — Taşınabilir** | `WireGrab-Windows-x64.exe` | Kurulum gerektirmez, çift tıklayıp doğrudan çalıştırabilirsiniz. |
-| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.2.0-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
+| **Windows (x64) — Kurulum** | `WireGrab-Setup-0.2.1-x64.exe` | NSIS kurulum sihirbazı (Başlat Menüsü ve Program Ekle/Kaldır kaydı oluşturur). |
 | **Android (ARM64 APK)** | `WireGrab-Android-arm64.apk` | Gerçek telefonlar (`arm64-v8a`) için imzalı Android APK. |
-| **Tarayıcı Köprüsü Eklentisi** | `WireGrab-Browser-Extension-v0.2.0.zip` | Chrome, Edge, Opera, Opera GX, Brave, Vivaldi, Arc, Firefox, Zen, LibreWolf, Floorp ve Waterfox için tek paket. |
+| **Tarayıcı Köprüsü Eklentisi** | `WireGrab-Browser-Extension-v0.2.1.zip` | Chrome, Edge, Opera, Opera GX, Brave, Vivaldi, Arc, Firefox, Zen, LibreWolf, Floorp ve Waterfox için tek paket. |
 
 ---
 
@@ -93,7 +93,7 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
 
 ### Nasıl kurulur?
 
-Önce **[Releases](https://github.com/conquERROR76/WireGrab/releases/latest)** sayfasından `WireGrab-Browser-Extension-v0.2.0.zip` dosyasını indirip bir klasöre çıkarın. İçinden iki klasör çıkacaktır: `chromium` ve `firefox`.
+Önce **[Releases](https://github.com/conquERROR76/WireGrab/releases/latest)** sayfasından `WireGrab-Browser-Extension-v0.2.1.zip` dosyasını indirip bir klasöre çıkarın. İçinden iki klasör çıkacaktır: `chromium` ve `firefox`.
 
 #### 1) Chrome, Edge, Opera, Opera GX, Brave, Vivaldi, Arc ve diğer Chromium tarayıcılar
 1. Tarayıcının adres çubuğuna aşağıdakini yazıp `Enter`'a basın:
@@ -104,13 +104,13 @@ En güncel sürümleri **[Releases](https://github.com/conquERROR76/WireGrab/rel
    - **Vivaldi:** `vivaldi://extensions`
 2. Sağ üst köşeden **Geliştirici Modu (Developer Mode)** anahtarını açın.
 3. **Paketlenmemiş öğe yükle (Load unpacked)** butonuna tıklayın ve çıkardığınız **`chromium`** klasörünü seçin.
-4. Eklenti simgesine tıkladığınızda **`v0.2.0 • OK`** yazıyorsa köprü hazırdır.
+4. Eklenti simgesine tıkladığınızda **`v0.2.1 • OK`** yazıyorsa köprü hazırdır.
 
 #### 2) Firefox, Zen Browser, LibreWolf, Floorp, Waterfox ve diğer Gecko tarayıcılar
 1. Adres çubuğuna `about:debugging#/runtime/this-firefox` yazıp `Enter`'a basın.
 2. **Geçici Eklenti Yükle (Load Temporary Add-on...)** butonuna tıklayın.
 3. Çıkardığınız **`firefox`** klasörünün içindeki **`manifest.json`** dosyasını seçin.
-4. Eklenti araç çubuğuna eklenir; WireGrab açıkken **`v0.2.0 • OK`** durumunu gösterir. *(Not: Firefox'ta geçici eklentiler tarayıcı kapatılıp açıldığında tekrar yüklenir; kalıcı kurulum için `about:config` → `xpinstall.signatures.required = false` destekleyen sürümlerde `firefox` klasörü `.xpi` olarak paketlenebilir.)*
+4. Eklenti araç çubuğuna eklenir; WireGrab açıkken **`v0.2.1 • OK`** durumunu gösterir. *(Not: Firefox'ta geçici eklentiler tarayıcı kapatılıp açıldığında tekrar yüklenir; kalıcı kurulum için `about:config` → `xpinstall.signatures.required = false` destekleyen sürümlerde `firefox` klasörü `.xpi` olarak paketlenebilir.)*
 
 ---
 
@@ -154,7 +154,7 @@ flowchart LR
 ```powershell
 pnpm install
 pnpm exec tauri build --no-bundle        # Portable: target\release\wiregrab.exe
-pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.2.0_x64-setup.exe
+pnpm exec tauri build --bundles nsis     # Setup: target\release\bundle\nsis\WireGrab_0.2.1_x64-setup.exe
 ```
 
 ### Android (ARM64 APK)

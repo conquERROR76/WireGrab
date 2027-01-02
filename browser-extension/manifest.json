@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WireGrab Bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Chrome, Edge, Opera GX, Brave, Vivaldi ve Arc'tan canlı medya isteklerini WireGrab'e aktarır.",
   "icons": {
     "128": "icon.png"
